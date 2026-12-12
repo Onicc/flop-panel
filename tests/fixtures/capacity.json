@@ -1,0 +1,20 @@
+{
+  "current": {
+    "sourceBlock": 1285173,
+    "sourceTime": 1797014404000,
+    "observationHead": "finalized",
+    "calibratedThroughputGnPerSec": {
+      "status": "available",
+      "value": 586115273
+    },
+    "coverage": {
+      "qualifyingMiners": 10795,
+      "qualifyingHosts": 10795
+    }
+  },
+  "series": {
+    "window": "7d",
+    "stepMinutes": 360,
+    "buckets": 29
+  }
+}

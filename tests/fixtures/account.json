@@ -1,0 +1,12 @@
+{
+  "address": "5EcftwcUExTmYBB7F7JF2tqiTXhaxmcq6HKogjMRd42S5cvx",
+  "profileLinks": {
+    "miner": true,
+    "validator": false
+  },
+  "balance": "1919098034385032282145",
+  "nonce": 7222,
+  "createdAt": 1795683496000,
+  "txCount": 7744,
+  "liveBalance": true
+}

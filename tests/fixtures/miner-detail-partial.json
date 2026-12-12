@@ -1,0 +1,243 @@
+{
+  "address": "5EcftwcUExTmYBB7F7JF2tqiTXhaxmcq6HKogjMRd42S5cvx",
+  "selfStake": "0",
+  "sponsoredStake": "39742224999295704112000",
+  "lastJob": {
+    "kind": "paid",
+    "at": 1797016396000,
+    "blockNumber": 1286065,
+    "observationHead": "finalized"
+  },
+  "lastJobLookbackDays": 7,
+  "declaredGpuInventory": {
+    "gpus": [
+      {
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "count": 1,
+        "memoryMib": 97887,
+        "pciDeviceId": "0x2bb5"
+      }
+    ],
+    "declaredAtBlock": 1193173,
+    "observationHead": "finalized",
+    "source": "self_reported"
+  },
+  "delegatedStake": "0",
+  "delegatorsCount": 0,
+  "commission": 10,
+  "isActive": true,
+  "blacklisted": false,
+  "strikes": 0,
+  "totalRewards": "0",
+  "totalSlashed": "0",
+  "registeredBlock": 155138,
+  "calibration": {
+    "phase": "Unknown",
+    "leaseState": "unknown",
+    "acceptedAtBlock": 1213480,
+    "prunableAtBlock": 2423080,
+    "prunable": false,
+    "observedAtBlock": 1286130,
+    "observationHead": "finalized",
+    "calibrationVersion": 5,
+    "assuranceTier": "Soft",
+    "verifiedJobs": 8,
+    "gnMax": 1084822,
+    "pledgeBaseline": 93728620800,
+    "efficiencyCoeff": 0
+  },
+  "profileLinks": {
+    "miner": true,
+    "validator": false
+  },
+  "workerBuild": {
+    "status": "reported",
+    "version": "0.1.575",
+    "revision": "6d80f49d4bd4f0cabb3fff86b9b20f3b3af5c0d5",
+    "reportedAt": 1797016380424,
+    "source": "self_reported"
+  },
+  "delegators": [],
+  "sponsorPositions": [
+    {
+      "id": "miner:2",
+      "role": "miner",
+      "positionId": "2",
+      "sponsor": "5E9jfrPrvQJvkjoSGLTdeqmqWHvAgxyGyTNW8VqtCUtgVcnb",
+      "operator": "5EcftwcUExTmYBB7F7JF2tqiTXhaxmcq6HKogjMRd42S5cvx",
+      "amount": "39742224999295704112000",
+      "remainingPrincipal": "39742224999295704112000",
+      "status": "active",
+      "rewardPolicy": "Operator",
+      "startedBlock": 155138,
+      "updatedBlock": 171767,
+      "updatedAt": 1795700973000
+    }
+  ],
+  "slashHistory": [],
+  "stakingActivity": [
+    {
+      "event": "SponsorPositionToppedUp",
+      "call": "batchAll",
+      "transactionHash": "0xf95397b65a9b34ab04dd466a6c1011d0594c17e00e5c8b11f6f92d5fba79deaa",
+      "blockNumber": 171767,
+      "timestamp": 1795700973000,
+      "sender": "5E9jfrPrvQJvkjoSGLTdeqmqWHvAgxyGyTNW8VqtCUtgVcnb",
+      "observationHead": "finalized"
+    },
+    {
+      "event": "SponsorPositionCreated",
+      "call": "sponsorRegisterMiner",
+      "transactionHash": "0x6648704dd94b97a4816fff553cbf092dc80360cd33791bcf4553af885680f12b",
+      "blockNumber": 155138,
+      "timestamp": 1795683303000,
+      "sender": "5E9jfrPrvQJvkjoSGLTdeqmqWHvAgxyGyTNW8VqtCUtgVcnb",
+      "observationHead": "finalized"
+    },
+    {
+      "event": "MinerRegistered",
+      "call": "sponsorRegisterMiner",
+      "transactionHash": "0x6648704dd94b97a4816fff553cbf092dc80360cd33791bcf4553af885680f12b",
+      "blockNumber": 155138,
+      "timestamp": 1795683303000,
+      "sender": "5E9jfrPrvQJvkjoSGLTdeqmqWHvAgxyGyTNW8VqtCUtgVcnb",
+      "observationHead": "finalized"
+    }
+  ],
+  "calibrationReport": {
+    "inventory": [],
+    "phase": "Active",
+    "leaseState": "active",
+    "acceptedAtBlock": 1213480,
+    "expiresAtBlock": 1818280,
+    "prunableAtBlock": 2423080,
+    "prunable": false,
+    "observedAtBlock": 1286130,
+    "observationHead": "finalized",
+    "calibrationVersion": 5,
+    "capGflopsPerSec": 1084822,
+    "empiricalCapGflopsPerSec": 1084822,
+    "assuranceTier": "Soft",
+    "verifiedJobs": 8,
+    "events": [
+      {
+        "event": "benchmark_cap_renewed",
+        "assuranceTier": "Soft",
+        "calibrationVersion": 5,
+        "verifiedJobs": 8,
+        "capGflopsPerSec": 1084822,
+        "expiresAtBlock": 1818280,
+        "blockNumber": 1213480,
+        "timestamp": 1796883970000,
+        "observationHead": "finalized"
+      },
+      {
+        "event": "benchmark_cap_renewed",
+        "assuranceTier": "Soft",
+        "calibrationVersion": 4,
+        "verifiedJobs": 8,
+        "capGflopsPerSec": 1084822,
+        "expiresAtBlock": 1299781,
+        "blockNumber": 694981,
+        "timestamp": 1796315311000,
+        "observationHead": "finalized"
+      },
+      {
+        "event": "benchmark_burst_accepted",
+        "assuranceTier": "Soft",
+        "calibrationVersion": 3,
+        "verifiedJobs": 64,
+        "capGflopsPerSec": 1084822,
+        "empiricalCapGflopsPerSec": 1084822,
+        "expiresAtBlock": 781277,
+        "blockNumber": 176477,
+        "timestamp": 1795705821000,
+        "observationHead": "finalized"
+      }
+    ]
+  },
+  "work": {
+    "settled": 1333,
+    "committed": 2,
+    "inFlight": 403,
+    "recentSessions": [
+      {
+        "channelId": "0xa00baffed5da975e7337151452e905cc5427eb752a0ea11517040d3ba80130a4",
+        "agent": "5En8wFkXTNXezaErHgZa75RiZbRND6EJj1gosDv8s3wqFBim",
+        "miner": "5EcftwcUExTmYBB7F7JF2tqiTXhaxmcq6HKogjMRd42S5cvx",
+        "escrow": "6873400000000000000",
+        "measuredRoot": "0x68ea6d37ba07a5725bd9ec63053ea7b3cca2a224282b816b66fd43e73696bd8e",
+        "modelHash": "0x68ea6d37ba07a5725bd9ec63053ea7b3cca2a224282b816b66fd43e73696bd8e",
+        "lineage": null,
+        "status": "open",
+        "paymentStatus": "LOCKED",
+        "evidenceStatus": "NONE",
+        "timeoutPath": "open_until_timeout",
+        "observationHead": "finalized",
+        "marketKind": "spot",
+        "assuranceTier": "Soft",
+        "calibrationVersion": 5,
+        "capGflopsPerSec": 33900,
+        "softTierSpotCheckRatePpm": 25000,
+        "openedBlock": 1285950,
+        "statusBlockNumber": 1285950,
+        "openedAt": 1797016081000,
+        "updatedAt": 1797016081000
+      },
+      {
+        "channelId": "0x4990e7f1912c6228bb252cfabea72caa86bdc74f98781880fbd00dc6a36b47fd",
+        "agent": "5FHzb1WLrPuUGiktdAi3U7rotsGeooSYFZgWXZh3QcY6Dfru",
+        "miner": "5EcftwcUExTmYBB7F7JF2tqiTXhaxmcq6HKogjMRd42S5cvx",
+        "escrow": "9741200000000000000",
+        "measuredRoot": "0x68ea6d37ba07a5725bd9ec63053ea7b3cca2a224282b816b66fd43e73696bd8e",
+        "modelHash": "0x68ea6d37ba07a5725bd9ec63053ea7b3cca2a224282b816b66fd43e73696bd8e",
+        "lineage": null,
+        "status": "open",
+        "paymentStatus": "LOCKED",
+        "evidenceStatus": "NONE",
+        "timeoutPath": "open_until_timeout",
+        "observationHead": "finalized",
+        "marketKind": "spot",
+        "assuranceTier": "Soft",
+        "calibrationVersion": 5,
+        "capGflopsPerSec": 33900,
+        "softTierSpotCheckRatePpm": 25000,
+        "openedBlock": 1285904,
+        "statusBlockNumber": 1285904,
+        "openedAt": 1797016007000,
+        "updatedAt": 1797016007000
+      },
+      {
+        "channelId": "0xa85293831db2a45202b2793a4f902a2bbeb79b01cba8d1875d7638032cb77ab3",
+        "agent": "5DfQuuTt3rY9EJahhif498NVBHutw1YbGEExVotPMUKsQExM",
+        "miner": "5EcftwcUExTmYBB7F7JF2tqiTXhaxmcq6HKogjMRd42S5cvx",
+        "escrow": "803000000000000000",
+        "measuredRoot": "0x68ea6d37ba07a5725bd9ec63053ea7b3cca2a224282b816b66fd43e73696bd8e",
+        "modelHash": "0x68ea6d37ba07a5725bd9ec63053ea7b3cca2a224282b816b66fd43e73696bd8e",
+        "lineage": null,
+        "status": "open",
+        "paymentStatus": "LOCKED",
+        "evidenceStatus": "NONE",
+        "timeoutPath": "open_until_timeout",
+        "observationHead": "finalized",
+        "marketKind": "spot",
+        "assuranceTier": "Soft",
+        "calibrationVersion": 5,
+        "capGflopsPerSec": 33900,
+        "softTierSpotCheckRatePpm": 25000,
+        "openedBlock": 1285902,
+        "statusBlockNumber": 1285902,
+        "openedAt": 1797016002000,
+        "updatedAt": 1797016002000
+      }
+    ]
+  },
+  "pouiRank": null,
+  "pouiTotalWeight": 0,
+  "latency": null,
+  "availability": "online",
+  "gateway": {
+    "status": "checked",
+    "checkedAt": 1797016536810
+  }
+}

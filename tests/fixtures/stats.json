@@ -1,0 +1,67 @@
+{
+  "latestBlockNumber": 1286146,
+  "totalBlocks": 1286146,
+  "tps": 50.43,
+  "activeHTLCs": 128,
+  "totalHTLCs": 136,
+  "proofs24h": 0,
+  "activeOperators": 0,
+  "avgBlockTime": 1842.157894736842,
+  "totalTransactions": 23869520,
+  "txVolume24h": 3859185,
+  "totalAccounts": 2680982,
+  "flopLocked": "50573000000000000032",
+  "expiredHTLCs": 128,
+  "registeredMiners": 10970,
+  "activeValidators": 241,
+  "activeAgents": 7533,
+  "totalSupply": "4449607587645966048412631677",
+  "finality": {
+    "bestBlock": 1286146,
+    "finalizedBlock": 1286142,
+    "finalizedLag": 4,
+    "state": "normal",
+    "safeMode": false,
+    "thresholds": {
+      "warnBlocks": 30,
+      "freezeBlocks": 120,
+      "maxStallBlocks": 3600
+    },
+    "affectedActions": [],
+    "foreignTimeoutMargin": {
+      "recommendedMinimumMarginBlocks": 3604,
+      "warning": "Foreign-chain HTLC clocks keep running; BTC/NEAR/Solana deadlines cannot be frozen by FLOP finality safe mode."
+    }
+  },
+  "protocolAccounts": {
+    "status": "available",
+    "finalizedHash": "0x06f9018c9e1e375dd55ef25f2f357e0c2c6c49de0f8a587ff10c67f5c9481a49",
+    "finalizedBlock": 1286142,
+    "subsidyActive": true,
+    "subsidyEndBlock": 315360000,
+    "labs": {
+      "address": "5FBjAPdW3uBt5gg7kojtpDKqpnV957h3QKytcCzGpibcK8gG",
+      "totalBalance": "10289136000000000000000000",
+      "totalSubsidy": "10289136000000000000000000",
+      "blockSubsidy": "8000000000000000000"
+    },
+    "foundation": {
+      "address": "5CgefzUTY2iTSty9qMDfxuVSf1f9aw8Bmvbb3H6ZSwTFPMMZ",
+      "totalBalance": "132745571002449999999958560",
+      "totalSubsidy": "10289136000000000000000000",
+      "blockSubsidy": "8000000000000000000"
+    }
+  },
+  "consensus": {
+    "state": "healthy",
+    "connected": true,
+    "peers": 11,
+    "isSyncing": false,
+    "shouldHavePeers": true,
+    "headAgeSeconds": 0,
+    "observedAt": 1797016547954,
+    "reasons": []
+  },
+  "liveUpdatedAt": 1797016547954,
+  "liveStatsAgeSeconds": 3
+}

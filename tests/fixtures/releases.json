@@ -1,0 +1,814 @@
+{
+  "cli": {
+    "latest": "0.1.650",
+    "image": "ghcr.io/flop-labs/flop-core/cli:v0.1.650@sha256:46b006e0454e4b7f74d3c6dadb340c10caf0cd02a2f0bcec5db57089b4aa57bf",
+    "minimum": "0.1.172",
+    "minimum_reason": "session run and declare-gpu"
+  },
+  "miner-vllm-toploc": {
+    "latest": "0.1.603",
+    "image": "ghcr.io/flop-labs/flop-core/miner-vllm-toploc:v0.1.603@sha256:1a283a6fee1d80ee0db08ba6284f94e564bb1f24aa119ba44571afa94caeeb35",
+    "minimum": "0.1.172",
+    "minimum_reason": "version-stamped TOPLOC backend"
+  },
+  "miner-worker": {
+    "latest": "0.1.603",
+    "image": "ghcr.io/flop-labs/flop-core/miner-worker:v0.1.603@sha256:30f3c68b42726c9db68df2da0aa6294f7f45f47bded8cf0e01075040fae2a76a",
+    "minimum": "0.1.172",
+    "minimum_reason": "ghost-key self-publication and sponsored stake"
+  },
+  "models": {
+    "0x1a52c1abe781db051e70ae357f72bb70161ca0c092df0b618f22a9292ba63306": {
+      "name": "Qwen/Qwen2.5-0.5B-Instruct",
+      "decode_policies": {
+        "0xeca6a3f9c5a9fa1556892182ffef15b1273c075146a2d1a87814ae83ecea3053": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0x9fe1ce953cd69531eb321e7da9cf40501d5feb54a2f12afc6918e455408d0426": {
+      "name": "Qwen/Qwen3.8-27B",
+      "backend": {
+        "image": "ghcr.io/flop-labs/flop-core/miner-vllm-toploc:v0.1.220@sha256:b3522619a1fe3334ca67cbfdee1295fe0b5a8d509b6ef29a4f65f1d5e54148ab",
+        "revision": "418d4b086dc7eeab264281095763792e2c1bb03d"
+      },
+      "decode_policies": {
+        "0x33fd6e2dc14a56e75f051df90919ffc24cf99d87bacd5106c5ad83d48057f434": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0x9fe1ce953cd69531eb321e7da9cf40501d5feb54a2f12afc6918e455408d0426",
+          "sampling": {
+            "temperature_milli": 0,
+            "top_p_ppm": 1000000,
+            "top_k": 0,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 0
+          },
+          "stop_conditions_hash": "0x32d003b7988a18094186e04358de729ee3f12252ebc601ac3768dadcd2f28fa7",
+          "output_transform": "Identity",
+          "class_policy_hash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "missing_decode_policies": [
+        "0x073836c7d2944ec3b6a966046e61a639d85d5d0c82d4e8a695ce41e147cb7925"
+      ]
+    },
+    "0xfab8ec57f3bc1b5d4ca644fe12fab2ca1c35c24697d577c610b382cfea14d52d": {
+      "name": "Qwen/Qwen3-8B",
+      "decode_policies": {
+        "0x3887acdb69cacd3712fac089ac9aabf40e5de0e478d468cc00d7eb35f4b63d70": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0xfab8ec57f3bc1b5d4ca644fe12fab2ca1c35c24697d577c610b382cfea14d52d",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0x2dc476dabd39fb86d216e04f3c50313a22fa9e5bfa65f8e236557c30ddfaba55": {
+      "name": "Qwen/Qwen3-8B",
+      "source": {
+        "repo": "Qwen/Qwen3-8B",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+      },
+      "decode_policies": {
+        "0xe991156ea50360c72a72245ce48f13dda2b4fb5a3abf146872abe93b2c0587a9": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0xaeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0xe66acbe12bf2ed056c00e69037f68faaf75246f91e6b167d44f6d970cc35d6f2",
+          "serving": {
+            "version": "flop.text-serving.v1",
+            "chat_profile": "flop.hf-chat-template.v1",
+            "max_model_len": 40960,
+            "max_output_tokens": 40960,
+            "tool_parser": "hermes"
+          }
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0xf2a08aee12ffc0695999ece482a09fc85dd3d6abed479ea7445533f42cc4da21": {
+      "name": "Qwen/Qwen3-4B",
+      "source": {
+        "repo": "Qwen/Qwen3-4B",
+        "revision": "1cfa9a7208912126459214e8b04321603b3df60c"
+      },
+      "decode_policies": {
+        "0x943f56ab781177a5a54784de4e1181a426f8dbcb232317b4e3738679235abdcc": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0xaeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0x56aaa9e8acb27b795db62302dfd2480f394ae7977620cc362bf26368b7ff8cbd",
+          "serving": {
+            "version": "flop.text-serving.v1",
+            "chat_profile": "flop.hf-chat-template.v1",
+            "max_model_len": 40960,
+            "max_output_tokens": 40960,
+            "tool_parser": "hermes"
+          }
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0x4f8fcb1427199f8eaeaab751b6df123366a5792d021a695223c2c78e9e2634ce": {
+      "name": "Qwen/Qwen3-14B",
+      "source": {
+        "repo": "Qwen/Qwen3-14B",
+        "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18"
+      },
+      "decode_policies": {
+        "0x8fa45b84c476af71bf13884ee695be58b822ae06dd2ab62a34fcab5809570c05": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0xaeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0xd9e60b7c5e1f250f6375a51e3bb43bec99471c69f82d582790518fc34b7fd2a8",
+          "serving": {
+            "version": "flop.text-serving.v1",
+            "chat_profile": "flop.hf-chat-template.v1",
+            "max_model_len": 40960,
+            "max_output_tokens": 40960,
+            "tool_parser": "hermes"
+          }
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0x263622e42364eb7f21c7442027822c67cb37bb424232eff0803a0e9394e7d087": {
+      "name": "Qwen/Qwen3-1.7B",
+      "source": {
+        "repo": "Qwen/Qwen3-1.7B",
+        "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+      },
+      "decode_policies": {
+        "0x863c99fbfccf08487842655a10f1994e3c5f1f6f70f0fc9370285d7f912d8d9f": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0xaeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0x4381c36dcfecae76c386c4c89d35c08e7d1c1b0b051b7e30664e424d53c26f88",
+          "serving": {
+            "version": "flop.text-serving.v1",
+            "chat_profile": "flop.hf-chat-template.v1",
+            "max_model_len": 40960,
+            "max_output_tokens": 40960,
+            "tool_parser": "hermes"
+          }
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0xfea93f4f02e95c705307cd37c91aacb9e4c2916dce5d945044f79e2b3b73d6f5": {
+      "name": "Qwen/Qwen2.5-7B-Instruct",
+      "source": {
+        "repo": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
+      },
+      "decode_policies": {
+        "0x1fa6cff18cb8a85947e8868efd170c2df953d7c3a845e3e14426fda393febe1d": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0xc0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0xcdbed8f5646543d018e77e4b8cfe8d62ea6d5c1ac8748759f68fa711436f4ef0",
+          "serving": {
+            "version": "flop.text-serving.v1",
+            "chat_profile": "flop.hf-chat-template.v1",
+            "max_model_len": 32768,
+            "max_output_tokens": 32768,
+            "tool_parser": "hermes"
+          }
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0x6e77e1331380b195fda2be30243ccf9e6b6d65c991a22632e2fabc0011573c33": {
+      "name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "source": {
+        "repo": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242"
+      },
+      "decode_policies": {
+        "0x98cb1dd925b3ef50182a2a4bc9c802457ee49584bb55178a1cbbe011afa431ce": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0xc0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0x5b1e083a57e67f6f735e1409ddcb92068f3f25fe374e3db448a4dcb51b288a24",
+          "serving": {
+            "version": "flop.text-serving.v1",
+            "chat_profile": "flop.hf-chat-template.v1",
+            "max_model_len": 32768,
+            "max_output_tokens": 32768,
+            "tool_parser": "hermes"
+          }
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0xbc9c24b9111f537af7734d1cacfde96350406d1b253f205defe35bc8c05f0b1a": {
+      "name": "Qwen/Qwen2.5-14B-Instruct",
+      "source": {
+        "repo": "Qwen/Qwen2.5-14B-Instruct",
+        "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8"
+      },
+      "decode_policies": {
+        "0x6cfc0a344f2f89fbc7b3bd2c33209860caba9f5c6b6d87a4e4a4ad48418753e5": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0xc0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0xb7663105d4e6b14f8c7c9cd68b6471b205e66013e28c81c8623b3de866f242ae",
+          "serving": {
+            "version": "flop.text-serving.v1",
+            "chat_profile": "flop.hf-chat-template.v1",
+            "max_model_len": 32768,
+            "max_output_tokens": 32768,
+            "tool_parser": "hermes"
+          }
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0xc9f15a96e6bf7ed24bc2922249e42b406a0f061b7c57dd842f2e9ca4fd405925": {
+      "name": "Qwen/Qwen3-30B-A3B-FP8",
+      "source": {
+        "repo": "Qwen/Qwen3-30B-A3B-FP8",
+        "revision": "d206ba732169f29bb77fbf80fc2c4b81d4d30782"
+      },
+      "decode_policies": {
+        "0xb2dfd05e697b78927e63329716920d8730153a5f83c47851119cff6792f21f61": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0xaeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0xa2e87110a8343d20b613588adaf8d660a54edf5423a59dcf373e29cf621ec5b1",
+          "serving": {
+            "version": "flop.text-serving.v1",
+            "chat_profile": "flop.hf-chat-template.v1",
+            "max_model_len": 40960,
+            "max_output_tokens": 40960,
+            "tool_parser": "hermes"
+          }
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0x43b931f1debb5dcedbb0f985787536ffe0025cd527a56e8c87d53bd87b224335": {
+      "name": "Qwen/Qwen3.8-27B",
+      "source": {
+        "repo": "Qwen/Qwen3.8-27B",
+        "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
+      },
+      "decode_policies": {
+        "0x6ba48cefcd6e5cd14747379e56619f016a7aa5a1a183d7decba7c3e2ce218a5f": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0x0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+          "sampling": {
+            "temperature_milli": 0,
+            "top_p_ppm": 1000000,
+            "top_k": 0,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 0
+          },
+          "stop_conditions_hash": "0x32d003b7988a18094186e04358de729ee3f12252ebc601ac3768dadcd2f28fa7",
+          "output_transform": "Identity",
+          "class_policy_hash": "0x8503afd10e7e5892770ed5f582d481674a8d1455fea4515a6b8a0b4e94a5f038",
+          "serving": {
+            "version": "flop.text-serving.v1",
+            "chat_profile": "flop.hf-chat-template.v1",
+            "max_model_len": 65536,
+            "max_output_tokens": 65536,
+            "tool_parser": "qwen3_xml"
+          }
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0x272ed49f5488f15629805df7821140b3b1ad3917d6ccb008add3c65d0095dea9": {
+      "name": "Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8",
+      "source": {
+        "repo": "Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8",
+        "revision": "dcaee4d4dfc5ee71ad501f01f530e5652438fde0"
+      },
+      "decode_policies": {
+        "0xbe9ad77a3f1ca5811034832de0bc01dfd3b0fb3db70980524cb7c6de411d7edd": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0xaeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0x01e76bc4e8c0a008da044887ad57e3beba447fb4e52f88650532a193e6d84f0d",
+          "serving": {
+            "version": "flop.text-serving.v1",
+            "chat_profile": "flop.hf-chat-template.v1",
+            "max_model_len": 40960,
+            "max_output_tokens": 40960,
+            "tool_parser": "qwen3_xml"
+          }
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0xc289e74d936240669a4645aeae9cca7fc266131cbbe89d5c2f3e933906e7303e": {
+      "name": "Qwen/Qwen3-30B-A3B-Instruct-2507-FP8",
+      "source": {
+        "repo": "Qwen/Qwen3-30B-A3B-Instruct-2507-FP8",
+        "revision": "5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+      },
+      "decode_policies": {
+        "0x9567b27b8dac089a73a9bb0d86f33ce4a39fe07efc69ee6f3da58f165459c953": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0xaeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0x6da7ab692c4e99a935ed4aa69459b8509a2a4d1e7cc03f0afc5339719b7f1775",
+          "serving": {
+            "version": "flop.text-serving.v1",
+            "chat_profile": "flop.hf-chat-template.v1",
+            "max_model_len": 40960,
+            "max_output_tokens": 40960,
+            "tool_parser": "hermes"
+          }
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0x68ea6d37ba07a5725bd9ec63053ea7b3cca2a224282b816b66fd43e73696bd8e": {
+      "name": "Qwen/Qwen3-32B-FP8",
+      "source": {
+        "repo": "Qwen/Qwen3-32B-FP8",
+        "revision": "aa55da1ecc13d006e8b8e4f54579b1ea8c3db2df"
+      },
+      "decode_policies": {
+        "0xae544b3df453acc8c11dbac5d700ef9b62eb11bf4f58a8a3939b62d250818238": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0xaeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0xd247d0f70dc5b491de881ef3d73ddc4980bb4c697efb888776cbd6b8ff053945",
+          "serving": {
+            "version": "flop.text-serving.v1",
+            "chat_profile": "flop.hf-chat-template.v1",
+            "max_model_len": 16384,
+            "max_output_tokens": 16384,
+            "tool_parser": "hermes"
+          }
+        }
+      },
+      "missing_decode_policies": []
+    },
+    "0x7cc5e6b564d0c7ab77e8e0dbfe7a9ee7b1cbd70eb861e1f82bfed9ed398920f9": {
+      "name": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "source": {
+        "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "revision": "08c8657f02291e11b6f6b63e0e16014f8e748518"
+      },
+      "backend": {
+        "image": "ghcr.io/flop-labs/flop-core/miner-vllm-toploc-deepseek-v41:v0.1.616@sha256:f4ea838219cfe3e2f321842ffec16e6d1597795f34c06c812f4c82e3f7dbc957",
+        "revision": "a975540d941d5192817ef93fe689276c969a04aa"
+      },
+      "decode_policies": {
+        "0x40e6b87d9487bf4a97e872025643d25a15b305735a2d37cbdb70a0f6f37ebd2f": {
+          "version": 1,
+          "class": "TextGeneration",
+          "tokenizer_hash": "0xc90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+          "sampling": {
+            "temperature_milli": 700,
+            "top_p_ppm": 950000,
+            "top_k": 40,
+            "repetition_penalty_ppm": 1000000,
+            "beam_width": 1,
+            "seed": 1
+          },
+          "stop_conditions_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "output_transform": "Identity",
+          "class_policy_hash": "0x27395d529b8fe22ea52f90f74ab0c1900ad5354f52c8f1717ba7c9191f877c84"
+        }
+      },
+      "missing_decode_policies": []
+    }
+  },
+  "notices": [
+    {
+      "component": "cli",
+      "version": "0.1.172",
+      "networks": [
+        "devnet"
+      ],
+      "published": "2026-10-23",
+      "compatibility": "Required floor for operator CLI images; state-changing commands below 0.1.172 are refused and reads warn until upgraded.",
+      "impact": "A CLI older than 0.1.172 can no longer start sessions or declare GPUs; below latest it prints one upgrade notice on stderr.",
+      "actions": [
+        "docker pull ghcr.io/flop-labs/flop-core/cli:stable"
+      ],
+      "artifact": "ghcr.io/flop-labs/flop-core/cli:v0.1.172",
+      "deployed": []
+    },
+    {
+      "component": "miner-worker",
+      "version": "0.1.172",
+      "networks": [
+        "devnet"
+      ],
+      "published": "2026-10-23",
+      "compatibility": "Required floor for miner workers; ghost-key enrolment, mailbox publication and gateway admission refuse workers below 0.1.172.",
+      "impact": "A worker older than 0.1.172 cannot self-publish its ghost key or receive sponsored stake; issuer enrolment and gateway admission reject its endpoint ads.",
+      "actions": [
+        "docker pull ghcr.io/flop-labs/flop-core/miner-worker:stable",
+        "Restart the worker container from the pulled image and re-run its self-check."
+      ],
+      "artifact": "ghcr.io/flop-labs/flop-core/miner-worker:v0.1.172",
+      "deployed": []
+    },
+    {
+      "component": "miner-vllm-toploc",
+      "version": "0.1.181",
+      "floor": "0.1.172",
+      "networks": [
+        "devnet"
+      ],
+      "published": "2026-10-23",
+      "compatibility": "Recommended floor for TOPLOC inference backends, checked by the miner pack; images below 0.1.172 carry no version stamp. No 0.1.172 image was published, so 0.1.181 is the first release that meets it. Gateway admission checks the worker version, not the backend.",
+      "impact": "A backend older than 0.1.172 reports no version stamp, so operator version checks and the miner pack cannot confirm it meets the floor.",
+      "actions": [
+        "docker pull ghcr.io/flop-labs/flop-core/miner-vllm-toploc:stable",
+        "Restart the backend container from the pulled image."
+      ],
+      "artifact": "ghcr.io/flop-labs/flop-core/miner-vllm-toploc:v0.1.181",
+      "deployed": []
+    }
+  ],
+  "build_recipes": {
+    "ghcr.io/flop-labs/flop-core/node-devnet@sha256:84498fd73db2464eb13088ab34d369ddf7cddd22a45c810d140c9ff8ec16c91d": {
+      "status": "available",
+      "image": "ghcr.io/flop-labs/flop-core/node-devnet:sha-13ff7e2@sha256:84498fd73db2464eb13088ab34d369ddf7cddd22a45c810d140c9ff8ec16c91d",
+      "platform": "linux/amd64",
+      "platform_digest": "sha256:7d3ea8a82c0416acc78dc9b6a71f9b2e3cde18083b60f2ef363f22e9d2fa224c",
+      "source_revision": "13ff7e2c3346507709551959728e76befb456a06",
+      "target": "default",
+      "features": "devnet",
+      "base_images": [
+        {
+          "ref": "rust@1.98.1-bookworm",
+          "digest": "sha256:93ce27a88655056a51dbdd8f5f2d7ddc071c7b0070fb288a37b5a285fc83971e"
+        },
+        {
+          "ref": "ubuntu@26.04",
+          "digest": "sha256:c098726dd9b9733f3e885f8de0ef375206a311b0a317eadc40d347b1115fb944"
+        }
+      ],
+      "dockerfile_sha256": "891339c3f9193ada7138751aceaa4219ab927364c0b754f66aa144a981d6169c",
+      "dockerfile_url": "https://flop.network/releases.json?dockerfile=891339c3f9193ada7138751aceaa4219ab927364c0b754f66aa144a981d6169c",
+      "inspection_only": true,
+      "reason": "Building requires source files from the private Core build context.",
+      "release_notes_url": "https://explorer.devnet.flop.network/validator-downloads/validator-cs-be91fe83-0.4.1-devnet.1.tar.gz"
+    },
+    "ghcr.io/flop-labs/flop-core/da-validator@sha256:c6709bb5bba04978a7800daccd87bb2bf916edd34d7dbf09f84aba5be9aca949": {
+      "status": "available",
+      "image": "ghcr.io/flop-labs/flop-core/da-validator:v0.1.273@sha256:c6709bb5bba04978a7800daccd87bb2bf916edd34d7dbf09f84aba5be9aca949",
+      "platform": "linux/amd64",
+      "platform_digest": "sha256:dc6e9a1bc659d19dcb730c5547e82305f574865a7be60e94859c1dfcdab98f5f",
+      "source_revision": "f9567c55de83c99860de76f0b7523c2524b99e56",
+      "target": "default",
+      "base_images": [
+        {
+          "ref": "debian@bookworm-slim",
+          "digest": "sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc"
+        },
+        {
+          "ref": "rust@1.98.1-bookworm",
+          "digest": "sha256:93ce27a88655056a51dbdd8f5f2d7ddc071c7b0070fb288a37b5a285fc83971e"
+        }
+      ],
+      "dockerfile_sha256": "39228ee86f0df7d220187b253beadd211921a7b6a0fbe9f0702846f3ddd071eb",
+      "dockerfile_url": "https://flop.network/releases.json?dockerfile=39228ee86f0df7d220187b253beadd211921a7b6a0fbe9f0702846f3ddd071eb",
+      "inspection_only": true,
+      "reason": "Building requires source files from the private Core build context.",
+      "release_notes_url": "https://explorer.devnet.flop.network/validator-downloads/validator-cs-be91fe83-0.4.1-devnet.1.tar.gz"
+    },
+    "ghcr.io/flop-labs/flop-core/cli@sha256:3a473509dc0d5f9b5dfb5283a78886e285f4275274741b96a5e5575334b664e8": {
+      "status": "available",
+      "image": "ghcr.io/flop-labs/flop-core/cli:v0.1.321@sha256:3a473509dc0d5f9b5dfb5283a78886e285f4275274741b96a5e5575334b664e8",
+      "platform": "linux/amd64",
+      "platform_digest": "sha256:4a97422336dfbd5f6ad99279578b1abd44dd4859872b0db8d0ef0dc7e7ae54a3",
+      "source_revision": "0bc959fb741cb4dbdf3e6127dced1598c101b1c4",
+      "target": "default",
+      "base_images": [
+        {
+          "ref": "node@24-alpine",
+          "digest": "sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8"
+        }
+      ],
+      "dockerfile_sha256": "0f5e56cb46fde54a42d94563bd6baf943f94f6a38070c9e51c780b4b1cda2f62",
+      "dockerfile_url": "https://flop.network/releases.json?dockerfile=0f5e56cb46fde54a42d94563bd6baf943f94f6a38070c9e51c780b4b1cda2f62",
+      "inspection_only": true,
+      "reason": "Building requires source files from the private Core build context.",
+      "release_notes_url": null
+    },
+    "ghcr.io/flop-labs/flop-core/miner-worker@sha256:8b462aafbaa75da1f5dbe137d51a0a193e8e7175a9df0479f620d3221f3ca3bd": {
+      "status": "available",
+      "image": "ghcr.io/flop-labs/flop-core/miner-worker:v0.1.365@sha256:8b462aafbaa75da1f5dbe137d51a0a193e8e7175a9df0479f620d3221f3ca3bd",
+      "platform": "linux/amd64",
+      "platform_digest": "sha256:6efe2a2d8650eef2179b4ce7d6d6c3c73ed2fea23142dfa1181a1305b6c9ca8f",
+      "source_revision": "80e490a620999ee7f264f0f06e40b28f1fbc844c",
+      "target": "default",
+      "base_images": [
+        {
+          "ref": "node@24-alpine",
+          "digest": "sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5"
+        },
+        {
+          "ref": "node@24-bookworm-slim",
+          "digest": "sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c"
+        },
+        {
+          "ref": "rust@1.98.1-bookworm",
+          "digest": "sha256:c49256cbe5ea0188bc658a689500d70c41eb51f009a7a7be209caf60a944f3ec"
+        }
+      ],
+      "dockerfile_sha256": "4a27f7270bc12b2b1994b59590e0b3ec19961cae63c536cbdf63855ab205c84d",
+      "dockerfile_url": "https://flop.network/releases.json?dockerfile=4a27f7270bc12b2b1994b59590e0b3ec19961cae63c536cbdf63855ab205c84d",
+      "inspection_only": true,
+      "reason": "Building requires source files from the private Core build context.",
+      "release_notes_url": null
+    },
+    "ghcr.io/flop-labs/flop-core/miner-vllm-toploc@sha256:9b6c6dfc4d77ac37583d28dbfdcb4fa96207ae95956c1e859b7d5e9eef6f7b9e": {
+      "status": "available",
+      "image": "ghcr.io/flop-labs/flop-core/miner-vllm-toploc:v0.1.239@sha256:9b6c6dfc4d77ac37583d28dbfdcb4fa96207ae95956c1e859b7d5e9eef6f7b9e",
+      "platform": "linux/amd64",
+      "platform_digest": "sha256:12dfa65ec0a6ffbdf09ac16d839ad7ea22119a8a90de85b992d8a63a55913c05",
+      "source_revision": "718821fa9e1b940013788061eb9d3dd418a34326",
+      "target": "default",
+      "base_images": [
+        {
+          "ref": "vllm/vllm-openai@v0.31.0",
+          "digest": "sha256:a4a4c0437bf7240089da5f08aa370c4aee17ae5290f7a3b468825ee26c4c3a6b"
+        }
+      ],
+      "dockerfile_sha256": "8e19e6b331cc86f4f7e50c7160ce561e662875e3c9f95042837e1b4fc6c0e81b",
+      "dockerfile_url": "https://flop.network/releases.json?dockerfile=8e19e6b331cc86f4f7e50c7160ce561e662875e3c9f95042837e1b4fc6c0e81b",
+      "inspection_only": true,
+      "reason": "Building requires source files from the private Core build context.",
+      "release_notes_url": null
+    },
+    "ghcr.io/flop-labs/flop-core/da-validator@sha256:32eeadaede0913fdac4e8a98f73c25d281be34ab88e753b4b4c926919b1ca518": {
+      "status": "available",
+      "image": "ghcr.io/flop-labs/flop-core/da-validator:0.2.0@sha256:32eeadaede0913fdac4e8a98f73c25d281be34ab88e753b4b4c926919b1ca518",
+      "platform": "linux/amd64",
+      "platform_digest": "sha256:e4f25663cd1cd7cca88d672fa6071dd17514140e8380ac1524845947a512aa2b",
+      "source_revision": "06080ac6ecffdeef9732a1b8783c083731658dea",
+      "target": "default",
+      "base_images": [
+        {
+          "ref": "debian@bookworm-slim",
+          "digest": "sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc"
+        },
+        {
+          "ref": "rust@1.98.1-bookworm",
+          "digest": "sha256:93ce27a88655056a51dbdd8f5f2d7ddc071c7b0070fb288a37b5a285fc83971e"
+        }
+      ],
+      "dockerfile_sha256": "39228ee86f0df7d220187b253beadd211921a7b6a0fbe9f0702846f3ddd071eb",
+      "dockerfile_url": "https://flop.network/releases.json?dockerfile=39228ee86f0df7d220187b253beadd211921a7b6a0fbe9f0702846f3ddd071eb",
+      "inspection_only": true,
+      "reason": "Building requires source files from the private Core build context.",
+      "release_notes_url": "https://github.com/flop-labs/network/releases/tag/da-validator/v0.2.0"
+    },
+    "ghcr.io/flop-labs/flop-core/miner-worker@sha256:ca5007ab66cda141a111affdafebcf5f71d2bbe95b279f260a3c5a372866e4e1": {
+      "status": "available",
+      "image": "ghcr.io/flop-labs/flop-core/miner-worker:0.2.0@sha256:ca5007ab66cda141a111affdafebcf5f71d2bbe95b279f260a3c5a372866e4e1",
+      "platform": "linux/amd64",
+      "platform_digest": "sha256:bcc659e8c3b709a40f8622baeb48b6ffb16b6ff40f79aefb241587ea1b4306c9",
+      "source_revision": "06080ac6ecffdeef9732a1b8783c083731658dea",
+      "target": "default",
+      "base_images": [
+        {
+          "ref": "node@24-alpine",
+          "digest": "sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5"
+        },
+        {
+          "ref": "node@24-bookworm-slim",
+          "digest": "sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c"
+        },
+        {
+          "ref": "rust@1.98.1-bookworm",
+          "digest": "sha256:c49256cbe5ea0188bc658a689500d70c41eb51f009a7a7be209caf60a944f3ec"
+        }
+      ],
+      "dockerfile_sha256": "4a27f7270bc12b2b1994b59590e0b3ec19961cae63c536cbdf63855ab205c84d",
+      "dockerfile_url": "https://flop.network/releases.json?dockerfile=4a27f7270bc12b2b1994b59590e0b3ec19961cae63c536cbdf63855ab205c84d",
+      "inspection_only": true,
+      "reason": "Building requires source files from the private Core build context.",
+      "release_notes_url": "https://github.com/flop-labs/network/releases/tag/miner-worker/v0.2.0"
+    },
+    "ghcr.io/flop-labs/flop-core/miner-vllm-toploc@sha256:e8b161400ead0def48d92f0276bd73234d86a81c74ce643f9777740273d98ccf": {
+      "status": "available",
+      "image": "ghcr.io/flop-labs/flop-core/miner-vllm-toploc:0.2.0@sha256:e8b161400ead0def48d92f0276bd73234d86a81c74ce643f9777740273d98ccf",
+      "platform": "linux/amd64",
+      "platform_digest": "sha256:b2ee7a32dfa3e539c68a7da4e58d253ba0b44772da2580f4cfb96fd5769c6ce9",
+      "source_revision": "06080ac6ecffdeef9732a1b8783c083731658dea",
+      "target": "default",
+      "base_images": [
+        {
+          "ref": "vllm/vllm-openai@v0.31.0",
+          "digest": "sha256:a4a4c0437bf7240089da5f08aa370c4aee17ae5290f7a3b468825ee26c4c3a6b"
+        }
+      ],
+      "dockerfile_sha256": "12099d3390a59b9d0c54dba7416300d561575c743a2df6fad8d85bd69f71654b",
+      "dockerfile_url": "https://flop.network/releases.json?dockerfile=12099d3390a59b9d0c54dba7416300d561575c743a2df6fad8d85bd69f71654b",
+      "inspection_only": true,
+      "reason": "Building requires source files from the private Core build context.",
+      "release_notes_url": "https://github.com/flop-labs/network/releases/tag/miner-vllm-toploc/v0.2.0"
+    },
+    "ghcr.io/flop-labs/flop-core/cli@sha256:c26291bca3ac3df2c75dde74dd5bd051c3d5c06ee9a65e066a43e43f3a081776": {
+      "status": "available",
+      "image": "ghcr.io/flop-labs/flop-core/cli:v0.1.388@sha256:c26291bca3ac3df2c75dde74dd5bd051c3d5c06ee9a65e066a43e43f3a081776",
+      "platform": "linux/amd64",
+      "platform_digest": "sha256:17cc566442f4206d2b5aed0123f7f6c698aed4ebf47edb5ddd62abf4b58643d8",
+      "source_revision": "03fb0297f7c0f56a61a8ff3d00c7e9708b807a4e",
+      "target": "default",
+      "base_images": [
+        {
+          "ref": "node@24-bookworm-slim",
+          "digest": "sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54"
+        }
+      ],
+      "dockerfile_sha256": "52c72447cf997f367f1316bb6457ece278b3b3fc038ee04a9e5bb6abc0b4be53",
+      "dockerfile_url": "https://flop.network/releases.json?dockerfile=52c72447cf997f367f1316bb6457ece278b3b3fc038ee04a9e5bb6abc0b4be53",
+      "inspection_only": true,
+      "reason": "Building requires source files from the private Core build context.",
+      "release_notes_url": null
+    },
+    "ghcr.io/flop-labs/flop-core/miner-worker@sha256:1fc44e9c8976ae2f55a3514585cadb856732dff74a91555c77a67dc2d469ca97": {
+      "status": "available",
+      "image": "ghcr.io/flop-labs/flop-core/miner-worker:v0.1.388@sha256:1fc44e9c8976ae2f55a3514585cadb856732dff74a91555c77a67dc2d469ca97",
+      "platform": "linux/amd64",
+      "platform_digest": "sha256:32a76d9fe9197c6f06dd39f1470648d3bdbfcbb3d3b4e2f6ca3309723c1e6309",
+      "source_revision": "03fb0297f7c0f56a61a8ff3d00c7e9708b807a4e",
+      "target": "default",
+      "base_images": [
+        {
+          "ref": "node@24-alpine",
+          "digest": "sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5"
+        },
+        {
+          "ref": "node@24-bookworm-slim",
+          "digest": "sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c"
+        },
+        {
+          "ref": "rust@1.98.1-bookworm",
+          "digest": "sha256:c49256cbe5ea0188bc658a689500d70c41eb51f009a7a7be209caf60a944f3ec"
+        }
+      ],
+      "dockerfile_sha256": "4a27f7270bc12b2b1994b59590e0b3ec19961cae63c536cbdf63855ab205c84d",
+      "dockerfile_url": "https://flop.network/releases.json?dockerfile=4a27f7270bc12b2b1994b59590e0b3ec19961cae63c536cbdf63855ab205c84d",
+      "inspection_only": true,
+      "reason": "Building requires source files from the private Core build context.",
+      "release_notes_url": null
+    },
+    "ghcr.io/flop-labs/flop-core/cli@sha256:46b006e0454e4b7f74d3c6dadb340c10caf0cd02a2f0bcec5db57089b4aa57bf": {
+      "status": "unavailable",
+      "image": "ghcr.io/flop-labs/flop-core/cli:v0.1.650@sha256:46b006e0454e4b7f74d3c6dadb340c10caf0cd02a2f0bcec5db57089b4aa57bf",
+      "reason": "Dockerfile review pending for this image digest."
+    },
+    "ghcr.io/flop-labs/flop-core/miner-worker@sha256:30f3c68b42726c9db68df2da0aa6294f7f45f47bded8cf0e01075040fae2a76a": {
+      "status": "unavailable",
+      "image": "ghcr.io/flop-labs/flop-core/miner-worker:v0.1.603@sha256:30f3c68b42726c9db68df2da0aa6294f7f45f47bded8cf0e01075040fae2a76a",
+      "reason": "Dockerfile review pending for this image digest."
+    },
+    "ghcr.io/flop-labs/flop-core/miner-vllm-toploc@sha256:1a283a6fee1d80ee0db08ba6284f94e564bb1f24aa119ba44571afa94caeeb35": {
+      "status": "unavailable",
+      "image": "ghcr.io/flop-labs/flop-core/miner-vllm-toploc:v0.1.603@sha256:1a283a6fee1d80ee0db08ba6284f94e564bb1f24aa119ba44571afa94caeeb35",
+      "reason": "Dockerfile review pending for this image digest."
+    }
+  }
+}
