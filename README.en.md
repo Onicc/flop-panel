@@ -72,9 +72,54 @@ Open “Miner management” to add an SS58 address, or seed miners with `SEED_MI
 
 ## Docker Compose deployment
 
-`compose.yml` is the single deployment file and supports both local builds and prebuilt Docker Hub images.
+Two Compose options are included:
 
-### Option A: Docker Hub image (recommended for production)
+- `deploy/compose.yml`: minimal single-file + `.env`, intended for production servers pulling a prebuilt image.
+- Root `compose.yml`: supports local builds and Docker Hub images, intended for development/testing.
+
+### Minimal single file (`deploy/compose.yml`, recommended for production)
+
+`deploy/compose.yml` follows the common “pinned image + `.env` interpolation + `environment`” pattern:
+
+```bash
+cd deploy
+cp .env.example .env
+# edit .env:
+#   PANEL_IMAGE=onicc/flop-panel:1.0.0
+#   PANEL_BIND=127.0.0.1
+#   PANEL_PASSWORD_HASH=... or PANEL_PASSWORD=...
+#   SESSION_SECRET=...
+#   COOKIE_SECURE=true
+#   TRUST_PROXY=true
+docker compose pull
+docker compose up -d
+docker compose ps
+```
+
+Key excerpt:
+
+```yaml
+name: flop-panel
+services:
+  flop-panel:
+    image: ${PANEL_IMAGE:-onicc/flop-panel:1.0.0}
+    restart: unless-stopped
+    ports:
+      - "${PANEL_BIND:-127.0.0.1}:${PANEL_PORT:-18099}:8080"
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
+      PANEL_PASSWORD_HASH: ${PANEL_PASSWORD_HASH:-}
+      # ...
+    volumes:
+      - flop-panel-data:/data
+volumes:
+  flop-panel-data:
+```
+
+> Running `docker compose` inside `deploy/` automatically loads `deploy/.env`. From the repository root, pass it explicitly:
+> `docker compose --env-file deploy/.env -f deploy/compose.yml up -d`.
+
+### Option A: Docker Hub image (root compose.yml)
 
 ```bash
 git clone git@github.com:Onicc/flop-panel.git

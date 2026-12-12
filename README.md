@@ -72,9 +72,54 @@ npm run dev
 
 ## Docker Compose 部署
 
-`compose.yml` 是唯一部署文件，同时支持“本地构建”和“Docker Hub 预构建镜像”。
+仓库提供两种 Compose 方式：
 
-### 方式 A：使用 Docker Hub 镜像（推荐生产）
+- `deploy/compose.yml`：极简单文件 + `.env`，适合生产服务器直接拉取镜像。
+- 根目录 `compose.yml`：支持本地构建和 Docker Hub 镜像，适合开发/测试。
+
+### 极简单文件（`deploy/compose.yml`，推荐生产）
+
+`deploy/compose.yml` 与常见的 “固定镜像 + `.env` 插值 + `environment`” 部署方式一致：
+
+```bash
+cd deploy
+cp .env.example .env
+# 编辑 .env：
+#   PANEL_IMAGE=onicc/flop-panel:1.0.0
+#   PANEL_BIND=127.0.0.1
+#   PANEL_PASSWORD_HASH=... 或 PANEL_PASSWORD=...
+#   SESSION_SECRET=...
+#   COOKIE_SECURE=true
+#   TRUST_PROXY=true
+docker compose pull
+docker compose up -d
+docker compose ps
+```
+
+关键片段：
+
+```yaml
+name: flop-panel
+services:
+  flop-panel:
+    image: ${PANEL_IMAGE:-onicc/flop-panel:1.0.0}
+    restart: unless-stopped
+    ports:
+      - "${PANEL_BIND:-127.0.0.1}:${PANEL_PORT:-18099}:8080"
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
+      PANEL_PASSWORD_HASH: ${PANEL_PASSWORD_HASH:-}
+      # ...
+    volumes:
+      - flop-panel-data:/data
+volumes:
+  flop-panel-data:
+```
+
+> 在 `deploy/` 目录下执行 `docker compose` 会自动读取 `deploy/.env`。如果从仓库根目录执行，请显式传入：
+> `docker compose --env-file deploy/.env -f deploy/compose.yml up -d`。
+
+### 方式 A：使用 Docker Hub 镜像（根 compose.yml）
 
 ```bash
 git clone git@github.com:Onicc/flop-panel.git
