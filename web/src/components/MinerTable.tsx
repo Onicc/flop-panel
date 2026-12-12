@@ -5,7 +5,11 @@ import {
   ArrowDownUp,
   ChevronDown,
   ChevronUp,
+  Pencil,
+  Power,
+  PowerOff,
   Search,
+  Trash2,
 } from "lucide-react";
 import type { MinerRow } from "@shared/types";
 import {
@@ -94,7 +98,20 @@ function SortHeader({
   );
 }
 
-export function MinerTable({ miners }: { miners: MinerRow[] }) {
+export interface MinerTableManagement {
+  onEdit: (miner: MinerRow) => void;
+  onToggle: (miner: MinerRow) => void;
+  onRemove: (miner: MinerRow) => void;
+  busyAddress?: string | null;
+}
+
+export function MinerTable({
+  miners,
+  manage,
+}: {
+  miners: MinerRow[];
+  manage?: MinerTableManagement;
+}) {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -189,6 +206,7 @@ export function MinerTable({ miners }: { miners: MinerRow[] }) {
                 <SortHeader label={t("table.uptime")} active={sortKey === "uptime"} dir={sortDir} onClick={() => updateSort("uptime")} className="hidden md:table-cell" />
                 <th className="th hidden 2xl:table-cell">{t("table.version")}</th>
                 <th className="th hidden 2xl:table-cell">{t("table.data")}</th>
+                {manage ? <th className="th">{t("common.actions")}</th> : null}
               </tr>
             </thead>
             <tbody>
@@ -197,7 +215,10 @@ export function MinerTable({ miners }: { miners: MinerRow[] }) {
                 return (
                   <tr
                     key={miner.address}
-                    className="cursor-pointer transition hover:bg-ink-800/60"
+                    className={cn(
+                      "cursor-pointer transition hover:bg-ink-800/60",
+                      !miner.enabled && "opacity-60",
+                    )}
                     onClick={() => navigate(`/miners/${miner.address}`)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter") navigate(`/miners/${miner.address}`);
@@ -219,7 +240,14 @@ export function MinerTable({ miners }: { miners: MinerRow[] }) {
                           )}
                         />
                         <div className="min-w-0">
-                          <div className="max-w-[220px] truncate font-medium text-fg">{miner.label}</div>
+                          <div className="flex max-w-[240px] items-center gap-1.5">
+                            <span className="truncate font-medium text-fg">{miner.label}</span>
+                            {!miner.enabled ? (
+                              <span className="badge shrink-0 border-line bg-ink-800 text-muted">
+                                {t("miners.disabledBadge")}
+                              </span>
+                            ) : null}
+                          </div>
                           <div className="mono mt-0.5 text-[11px] text-muted">{shortAddress(miner.address, 6, 6)}</div>
                           {miner.gpuModels.length > 0 ? (
                             <div className="mt-0.5 max-w-[240px] truncate text-[11px] text-muted/80">
@@ -295,6 +323,55 @@ export function MinerTable({ miners }: { miners: MinerRow[] }) {
                         </div>
                       ) : null}
                     </td>
+                    {manage ? (
+                      <td className="td">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            className="btn btn-ghost px-1.5 py-1 text-xs"
+                            title={t("miners.editLabel")}
+                            aria-label={t("miners.editLabel")}
+                            disabled={manage.busyAddress === miner.address}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              manage.onEdit(miner);
+                            }}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost px-1.5 py-1 text-xs"
+                            title={miner.enabled ? t("miners.disable") : t("miners.enable")}
+                            aria-label={miner.enabled ? t("miners.disable") : t("miners.enable")}
+                            disabled={manage.busyAddress === miner.address}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              manage.onToggle(miner);
+                            }}
+                          >
+                            {miner.enabled ? (
+                              <PowerOff className="h-3.5 w-3.5" />
+                            ) : (
+                              <Power className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost px-1.5 py-1 text-xs text-bad hover:text-bad"
+                            title={t("miners.remove")}
+                            aria-label={t("miners.remove")}
+                            disabled={manage.busyAddress === miner.address}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              manage.onRemove(miner);
+                            }}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    ) : null}
                   </tr>
                 );
               })}
@@ -306,15 +383,29 @@ export function MinerTable({ miners }: { miners: MinerRow[] }) {
           {filtered.map((miner) => {
             const stale = (miner.dataAgeSeconds ?? 0) > 15 * 60;
             return (
-              <button
+              <div
                 key={miner.address}
-                type="button"
-                className="block w-full px-4 py-3.5 text-left transition hover:bg-ink-800/60"
+                role="link"
+                tabIndex={0}
+                className={cn(
+                  "block w-full cursor-pointer px-4 py-3.5 text-left transition hover:bg-ink-800/60",
+                  !miner.enabled && "opacity-60",
+                )}
                 onClick={() => navigate(`/miners/${miner.address}`)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") navigate(`/miners/${miner.address}`);
+                }}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-medium text-fg">{miner.label}</div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate text-sm font-medium text-fg">{miner.label}</span>
+                      {!miner.enabled ? (
+                        <span className="badge shrink-0 border-line bg-ink-800 text-muted">
+                          {t("miners.disabledBadge")}
+                        </span>
+                      ) : null}
+                    </div>
                     <div className="mono mt-0.5 truncate text-[11px] text-muted">
                       {shortAddress(miner.address, 6, 6)}
                     </div>
@@ -362,7 +453,47 @@ export function MinerTable({ miners }: { miners: MinerRow[] }) {
                     />
                   </span>
                 </div>
-              </button>
+                {manage ? (
+                  <div className="mt-3 flex items-center justify-end gap-1 border-t border-line/30 pt-2">
+                    <button
+                      type="button"
+                      className="btn btn-ghost px-2 py-1 text-xs"
+                      aria-label={t("miners.editLabel")}
+                      disabled={manage.busyAddress === miner.address}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        manage.onEdit(miner);
+                      }}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost px-2 py-1 text-xs"
+                      aria-label={miner.enabled ? t("miners.disable") : t("miners.enable")}
+                      disabled={manage.busyAddress === miner.address}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        manage.onToggle(miner);
+                      }}
+                    >
+                      {miner.enabled ? <PowerOff className="h-3.5 w-3.5" /> : <Power className="h-3.5 w-3.5" />}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost px-2 py-1 text-xs text-bad hover:text-bad"
+                      aria-label={t("miners.remove")}
+                      disabled={manage.busyAddress === miner.address}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        manage.onRemove(miner);
+                      }}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : null}
+              </div>
             );
           })}
         </div>

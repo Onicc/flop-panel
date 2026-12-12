@@ -7,6 +7,7 @@ import {
   LogOut,
   RefreshCw,
   Server,
+  Settings,
 } from "lucide-react";
 import { getStatus, logout, refresh } from "../api/client";
 import { useNow } from "../hooks/useSession";
@@ -65,6 +66,7 @@ export function Layout() {
     { to: "/", label: t("nav.overview"), icon: LayoutDashboard, end: true },
     { to: "/miners", label: t("nav.miners"), icon: Cpu, end: false },
     { to: "/system", label: t("nav.system"), icon: Server, end: false },
+    { to: "/settings", label: t("nav.settings"), icon: Settings, end: false },
   ];
 
   const circuitOpen = status?.circuitOpenUntil && status.circuitOpenUntil > now;
@@ -119,7 +121,7 @@ export function Layout() {
             <LogOut className="h-4 w-4" />
             {t("common.logout")}
           </button>
-          <div className="px-2 text-[11px] text-muted/70">v1.0.1</div>
+          <div className="px-2 text-[11px] text-muted/70">v1.0.2</div>
         </div>
       </aside>
 
@@ -182,7 +184,7 @@ export function Layout() {
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-ink-950/90 backdrop-blur-xl lg:hidden">
-        <div className="grid grid-cols-3">
+        <div className="grid grid-cols-4">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (

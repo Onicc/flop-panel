@@ -9,6 +9,7 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MinerDetailPage } from "./pages/MinerDetailPage";
 import { MinersPage } from "./pages/MinersPage";
+import { SettingsPage } from "./pages/SettingsPage";
 import { SystemPage } from "./pages/SystemPage";
 
 function FullPageLoader() {
@@ -74,7 +75,7 @@ export function App() {
             <Route path="miners" element={<MinersPage />} />
             <Route path="miners/:address" element={<MinerDetailPage />} />
             <Route path="system" element={<SystemPage />} />
-            <Route path="settings" element={<Navigate to="/miners" replace />} />
+            <Route path="settings" element={<SettingsPage />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />

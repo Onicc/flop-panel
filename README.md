@@ -18,6 +18,7 @@ Self-hosted monitoring for multiple FLOP Testnet miners: availability, calibrate
 - Add/disable/remove miners in the UI; removal keeps history.
 - Cache-first collector with backoff, circuit breaker, and last-known-good values.
 - Docker image, GitHub Actions CI/CD, English/Chinese UI and docs.
+- Settings: fixed 1h/24h/7d/30d chart windows; mouse-wheel zoom is off by default.
 
 ## Quick start
 
@@ -32,7 +33,7 @@ cp .env.example .env
 Edit `deploy/.env`:
 
 ```dotenv
-PANEL_IMAGE=onicc/flop-panel:1.0.1
+PANEL_IMAGE=onicc/flop-panel:1.0.2
 PANEL_BIND=127.0.0.1
 PANEL_PORT=18099
 PANEL_PASSWORD_HASH=...      # or PANEL_PASSWORD=...
@@ -100,11 +101,11 @@ Full list: [`.env.example`](.env.example) and [`deploy/.env.example`](deploy/.en
 Required Actions secrets: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`. The image is published as `<DOCKERHUB_USERNAME>/flop-panel`; the current image is [`onicc/flop-panel`](https://hub.docker.com/r/onicc/flop-panel).
 
 ```bash
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.0.2
+git push origin v1.0.2
 ```
 
-Release tags: semver (`1.0.0`, `1.0`, `1`), `v1.0.1`, `latest`, `sha-<short>`. Default platform is `linux/amd64`.
+Release tags: semver (`1.0.2`, `1.0`, `1`), `v1.0.2`, `latest`, `sha-<short>`. Default platform is `linux/amd64`.
 
 ## Data source and resilience
 

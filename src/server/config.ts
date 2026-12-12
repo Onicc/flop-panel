@@ -36,7 +36,7 @@ export interface AppConfig {
   appVersion: string;
 }
 
-export const APP_VERSION = "1.0.1";
+export const APP_VERSION = "1.0.2";
 export const DEFAULT_USER_AGENT =
   "FlopMinerPanel/1.0 (+https://github.com/; low-frequency public API reader)";
 

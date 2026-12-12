@@ -1,17 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Check,
-  Pencil,
-  Plus,
-  Power,
-  PowerOff,
-  RefreshCw,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 import type { MinerRow } from "@shared/types";
-import { formatCompact, formatFlopCompact, shortAddress } from "@shared/format";
 import {
   addMiner,
   getMiners,
@@ -19,16 +9,15 @@ import {
   removeMiner,
   updateMiner,
 } from "../api/client";
-import { apiErrorMessage, formatRelativeI18n, useI18n } from "../i18n";
+import { MinerTable } from "../components/MinerTable";
 import {
-  EmptyState,
   InlineError,
   PageHeader,
   SectionCard,
   Skeleton,
-  StatusBadge,
   cn,
 } from "../components/ui";
+import { apiErrorMessage, useI18n } from "../i18n";
 
 export function MinersPage() {
   const { t, lang } = useI18n();
@@ -42,8 +31,8 @@ export function MinersPage() {
   const [label, setLabel] = useState("");
   const [addPending, setAddPending] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
-  const [editingAddress, setEditingAddress] = useState<string | null>(null);
-  const [editingLabel, setEditingLabel] = useState("");
+  const [editing, setEditing] = useState<MinerRow | null>(null);
+  const [editLabel, setEditLabel] = useState("");
   const [busyAddress, setBusyAddress] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [refreshPending, setRefreshPending] = useState(false);
@@ -107,17 +96,17 @@ export function MinersPage() {
     }
   };
 
-  const startEdit = (miner: MinerRow) => {
-    setEditingAddress(miner.address);
-    setEditingLabel(miner.label);
+  const openEdit = (miner: MinerRow) => {
+    setEditing(miner);
+    setEditLabel(miner.label);
   };
 
   const saveEdit = async () => {
-    if (!editingAddress) return;
-    setBusyAddress(editingAddress);
+    if (!editing) return;
+    setBusyAddress(editing.address);
     try {
-      await updateMiner(editingAddress, { label: editingLabel.trim() });
-      setEditingAddress(null);
+      await updateMiner(editing.address, { label: editLabel.trim() });
+      setEditing(null);
       setNotice(t("miners.labelUpdated"));
       await invalidate();
     } catch (error) {
@@ -224,152 +213,65 @@ export function MinersPage() {
         </div>
       </SectionCard>
 
-      <SectionCard
-        title={`${t("miners.listTitle")} · ${t("miners.enabledCount", {
-          count: enabled.length,
-        })}`}
-        subtitle={t("miners.listSubtitle")}
-        actions={
-          <span className="text-xs text-muted">
-            {t("miners.counts", {
-              total: miners.length,
-              disabled: miners.length - enabled.length,
-            })}
-          </span>
-        }
-        bodyClassName="p-0"
-      >
-        {minersQuery.isLoading ? (
-          <div className="space-y-2 p-5">
-            <Skeleton className="h-16" />
-            <Skeleton className="h-16" />
-            <Skeleton className="h-16" />
-          </div>
-        ) : miners.length === 0 ? (
-          <EmptyState title={t("miners.noMiners")} description={t("miners.noMinersDesc")} />
-        ) : (
-          <div className="divide-y divide-line/40">
-            {miners.map((miner) => (
-              <div
-                key={miner.address}
-                className={cn(
-                  "flex flex-wrap items-center gap-3 px-5 py-4 transition hover:bg-ink-800/30",
-                  !miner.enabled && "opacity-55",
-                )}
+      {minersQuery.isLoading ? (
+        <div className="card space-y-2 p-5">
+          <Skeleton className="h-16" />
+          <Skeleton className="h-16" />
+          <Skeleton className="h-16" />
+        </div>
+      ) : (
+        <MinerTable
+          miners={miners}
+          manage={{
+            onEdit: openEdit,
+            onToggle: handleToggle,
+            onRemove: handleRemove,
+            busyAddress,
+          }}
+        />
+      )}
+
+      {editing ? (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => setEditing(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("miners.editLabel")}
+        >
+          <div
+            className="card w-full max-w-md p-5"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 className="text-sm font-semibold text-fg">{t("miners.editLabel")}</h2>
+            <p className="mono mt-1 break-all text-[11px] text-muted">{editing.address}</p>
+            <label className="label mt-4" htmlFor="edit-miner-label">
+              {t("miners.label")}
+            </label>
+            <input
+              id="edit-miner-label"
+              className="input"
+              value={editLabel}
+              onChange={(event) => setEditLabel(event.target.value)}
+              maxLength={40}
+              autoFocus
+            />
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" className="btn" onClick={() => setEditing(null)}>
+                {t("common.cancel")}
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={saveEdit}
+                disabled={!editLabel.trim() || busyAddress === editing.address}
               >
-                <div className="min-w-[220px] flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={cn(
-                        "h-2 w-2 rounded-full",
-                        miner.availability === "online"
-                          ? "bg-ok"
-                          : miner.availability === "offline"
-                            ? "bg-bad"
-                            : "bg-muted",
-                      )}
-                    />
-                    {editingAddress === miner.address ? (
-                      <div className="flex items-center gap-1.5">
-                        <input
-                          className="input h-8 w-52 py-1 text-xs"
-                          value={editingLabel}
-                          onChange={(event) => setEditingLabel(event.target.value)}
-                          maxLength={40}
-                          autoFocus
-                        />
-                        <button
-                          type="button"
-                          className="btn px-2 py-1 text-xs"
-                          onClick={saveEdit}
-                          disabled={busyAddress === miner.address || !editingLabel.trim()}
-                          aria-label={t("common.save")}
-                        >
-                          <Check className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-ghost px-2 py-1 text-xs"
-                          onClick={() => setEditingAddress(null)}
-                          aria-label={t("common.cancel")}
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <>
-                        <span className="font-medium text-fg">{miner.label}</span>
-                        {!miner.enabled ? (
-                          <span className="badge border-line bg-ink-800 text-muted">
-                            {t("miners.disabledBadge")}
-                          </span>
-                        ) : null}
-                      </>
-                    )}
-                  </div>
-                  <div className="mono mt-1 text-[11px] text-muted">{miner.address}</div>
-                </div>
-
-                <div className="hidden w-28 sm:block">
-                  <StatusBadge availability={miner.availability} />
-                </div>
-                <div className="hidden w-36 lg:block">
-                  <div className="mono text-xs text-fg">
-                    {formatCompact(miner.capGn, 2)} Gₙ/s
-                  </div>
-                  <div className="text-[11px] text-muted">
-                    {miner.gpuCount ?? 0} GPU · {formatFlopCompact(miner.totalStakeFlop)} FLOP
-                  </div>
-                </div>
-                <div className="hidden w-32 xl:block">
-                  <div className="text-xs text-fg">
-                    {formatRelativeI18n(miner.lastGoodAt, lang)}
-                  </div>
-                  <div className="text-[11px] text-muted">
-                    {miner.error ? t("miners.collectorError") : t("miners.collectorOk")}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    className="btn btn-ghost px-2 py-1.5 text-xs"
-                    onClick={() => startEdit(miner)}
-                    title={t("miners.editLabel")}
-                    aria-label={t("miners.editLabel")}
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost px-2 py-1.5 text-xs"
-                    onClick={() => handleToggle(miner)}
-                    disabled={busyAddress === miner.address}
-                    title={miner.enabled ? t("miners.disable") : t("miners.enable")}
-                    aria-label={miner.enabled ? t("miners.disable") : t("miners.enable")}
-                  >
-                    {miner.enabled ? (
-                      <PowerOff className="h-3.5 w-3.5" />
-                    ) : (
-                      <Power className="h-3.5 w-3.5" />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost px-2 py-1.5 text-xs text-bad hover:text-bad"
-                    onClick={() => handleRemove(miner)}
-                    disabled={busyAddress === miner.address}
-                    title={t("miners.remove")}
-                    aria-label={t("miners.remove")}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
+                {t("common.save")}
+              </button>
+            </div>
           </div>
-        )}
-      </SectionCard>
+        </div>
+      ) : null}
     </div>
   );
 }

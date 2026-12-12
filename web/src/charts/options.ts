@@ -2,6 +2,7 @@ import type { EChartsOption } from "echarts";
 import type { MetricKey, RangeKey, Series } from "@shared/types";
 import type { Lang } from "../i18n";
 import { formatCompact, formatNumber, formatPercent } from "@shared/format";
+import { RANGE_MS } from "@shared/ranges";
 
 const COLORS = [
   "#38bdf8",
@@ -94,7 +95,12 @@ function axisFormatter(metric: MetricKey, value: number): string {
 }
 
 function baseOption(range: RangeKey, metric: MetricKey, spanMs: number): EChartsOption {
-  const showTime = range === "1h" || range === "24h" || spanMs <= 2 * 24 * 60 * 60 * 1000;
+  const fixedWindowMs = range === "all" ? null : RANGE_MS[range];
+  const now = Date.now();
+  const showTime =
+    range === "1h" ||
+    range === "24h" ||
+    (range === "all" && spanMs <= 2 * 24 * 60 * 60 * 1000);
   return {
     backgroundColor: "transparent",
     animation: false,
@@ -120,6 +126,8 @@ function baseOption(range: RangeKey, metric: MetricKey, spanMs: number): ECharts
     },
     xAxis: {
       type: "time",
+      min: fixedWindowMs === null ? undefined : now - fixedWindowMs,
+      max: fixedWindowMs === null ? undefined : now,
       axisLine: { lineStyle: { color: "#1d3350" } },
       axisTick: { show: false },
       axisLabel: {

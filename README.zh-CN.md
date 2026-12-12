@@ -18,6 +18,7 @@
 - 面板内添加/停用/移除矿机；移除保留历史。
 - 缓存优先采集器：退避、熔断、最后好值保护。
 - Docker 镜像、GitHub Actions CI/CD、中英文 UI 与文档。
+- 设置：图表固定按 1 小时/24 小时/7 天/30 天时间窗显示；鼠标滚轮缩放默认关闭。
 
 ## 快速开始
 
@@ -32,7 +33,7 @@ cp .env.example .env
 编辑 `deploy/.env`：
 
 ```dotenv
-PANEL_IMAGE=onicc/flop-panel:1.0.1
+PANEL_IMAGE=onicc/flop-panel:1.0.2
 PANEL_BIND=127.0.0.1
 PANEL_PORT=18099
 PANEL_PASSWORD_HASH=...      # 或 PANEL_PASSWORD=...
@@ -104,11 +105,11 @@ npm run hash-password -- '你的密码'
 需要的 Actions Secrets：`DOCKERHUB_USERNAME`、`DOCKERHUB_TOKEN`。镜像发布为 `<DOCKERHUB_USERNAME>/flop-panel`；当前镜像：[`onicc/flop-panel`](https://hub.docker.com/r/onicc/flop-panel)。
 
 ```bash
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.0.2
+git push origin v1.0.2
 ```
 
-发布标签：semver（`1.0.0`、`1.0`、`1`）、`v1.0.1`、`latest`、`sha-<short>`。默认平台 `linux/amd64`。
+发布标签：semver（`1.0.2`、`1.0`、`1`）、`v1.0.2`、`latest`、`sha-<short>`。默认平台 `linux/amd64`。
 
 ## 数据源与稳定性
 

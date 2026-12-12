@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
 import type { EChartsOption } from "echarts";
 import { useI18n } from "../i18n";
+import { usePreferences } from "../preferences";
 
 export function Chart({
   option,
@@ -13,6 +14,7 @@ export function Chart({
   ariaLabel?: string;
 }) {
   const { t } = useI18n();
+  const { chartZoom } = usePreferences();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
 
@@ -31,8 +33,9 @@ export function Chart({
   }, []);
 
   useEffect(() => {
-    chartRef.current?.setOption(option, { notMerge: true, lazyUpdate: false });
-  }, [option]);
+    const nextOption = chartZoom ? option : { ...option, dataZoom: [] };
+    chartRef.current?.setOption(nextOption, { notMerge: true, lazyUpdate: false });
+  }, [option, chartZoom]);
 
   return (
     <div
