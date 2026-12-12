@@ -196,6 +196,7 @@ export function buildAlerts(
       code: "miners_offline",
       message: `${offline.length} 台矿机当前离线或不可用`,
       addresses: offline.slice(0, 20).map((row) => row.address),
+      params: { count: offline.length },
     });
   }
 
@@ -206,6 +207,7 @@ export function buildAlerts(
       code: "miners_unknown",
       message: `${unknown.length} 台上游状态未知，已保留最后好值`,
       addresses: unknown.slice(0, 20).map((row) => row.address),
+      params: { count: unknown.length },
     });
   }
 
@@ -219,6 +221,7 @@ export function buildAlerts(
       code: "miners_stale",
       message: `${stale.length} 台矿机数据超过 ${Math.round(staleThreshold / 60_000)} 分钟未更新`,
       addresses: stale.slice(0, 20).map((row) => row.address),
+      params: { count: stale.length, minutes: Math.round(staleThreshold / 60_000) },
     });
   }
 
@@ -234,6 +237,7 @@ export function buildAlerts(
       code: "no_recent_job",
       message: `${noRecentJob.length} 台在线矿机超过 2 小时没有新 job`,
       addresses: noRecentJob.slice(0, 20).map((row) => row.address),
+      params: { count: noRecentJob.length },
     });
   }
 
@@ -252,6 +256,7 @@ export function buildAlerts(
       code: "calibration_expired",
       message: `${expired.length} 台矿机校准租约已到期或即将失效`,
       addresses: expired.slice(0, 20).map((row) => row.address),
+      params: { count: expired.length },
     });
   }
   if (expiringSoon.length > 0) {
@@ -260,6 +265,7 @@ export function buildAlerts(
       code: "calibration_expiring",
       message: `${expiringSoon.length} 台矿机校准租约将在 7 天内到期`,
       addresses: expiringSoon.slice(0, 20).map((row) => row.address),
+      params: { count: expiringSoon.length },
     });
   }
 
@@ -270,6 +276,7 @@ export function buildAlerts(
       code: "version_upgrade_required",
       message: `${upgradeRequired.length} 台矿机 worker 版本低于最低要求`,
       addresses: upgradeRequired.slice(0, 20).map((row) => row.address),
+      params: { count: upgradeRequired.length },
     });
   }
 
@@ -280,6 +287,7 @@ export function buildAlerts(
       code: "miner_risk",
       message: `${risky.length} 台矿机存在 strikes 或黑名单状态`,
       addresses: risky.slice(0, 20).map((row) => row.address),
+      params: { count: risky.length },
     });
   }
 
@@ -291,6 +299,7 @@ export function buildAlerts(
         "zh-CN",
         { hour: "2-digit", minute: "2-digit" },
       )} 后重试`,
+      params: { until: status.circuitOpenUntil },
     });
   } else if (
     status.lastMinerSuccessAt !== null &&
@@ -300,6 +309,7 @@ export function buildAlerts(
       level: "critical",
       code: "upstream_stale",
       message: `${Math.round((now - status.lastMinerSuccessAt) / 60_000)} 分钟没有成功采集到矿机数据，面板正在使用缓存`,
+      params: { minutes: Math.round((now - status.lastMinerSuccessAt) / 60_000) },
     });
   } else if (
     status.lastError &&
@@ -310,6 +320,7 @@ export function buildAlerts(
       level: "warning",
       code: "upstream_error",
       message: `上游请求失败，正在展示最后好值：${detail}`,
+      params: { detail },
     });
   }
 

@@ -10,13 +10,12 @@ import {
 import type { MinerRow } from "@shared/types";
 import {
   formatCompact,
-  formatDuration,
   formatFlopCompact,
   formatH100e,
   formatPercent,
-  formatRelative,
   shortAddress,
 } from "@shared/format";
+import { formatDurationI18n, formatRelativeI18n, useI18n } from "../i18n";
 import { cn, EmptyState, ProgressBar, StatusBadge } from "./ui";
 
 type SortKey = "status" | "label" | "cap" | "stake" | "uptime" | "lastJob";
@@ -96,6 +95,7 @@ function SortHeader({
 }
 
 export function MinerTable({ miners }: { miners: MinerRow[] }) {
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -134,7 +134,7 @@ export function MinerTable({ miners }: { miners: MinerRow[] }) {
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
             <input
               className="input h-9 w-56 py-1.5 pl-8 text-xs"
-              placeholder="搜索备注、地址或 GPU"
+              placeholder={t("table.search")}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -142,10 +142,10 @@ export function MinerTable({ miners }: { miners: MinerRow[] }) {
           <div className="flex rounded-lg border border-line bg-ink-950/60 p-0.5">
             {(
               [
-                ["all", "全部"],
-                ["online", "在线"],
-                ["offline", "离线"],
-                ["unknown", "未知"],
+                ["all", t("common.all")],
+                ["online", t("status.online")],
+                ["offline", t("status.offline")],
+                ["unknown", t("status.unknown")],
               ] as Array<[Filter, string]>
             ).map(([value, label]) => (
               <button
@@ -163,31 +163,32 @@ export function MinerTable({ miners }: { miners: MinerRow[] }) {
           </div>
         </div>
         <div className="text-xs text-muted">
-          显示 {filtered.length} / {miners.length} 台
+          {t("table.showing", { shown: filtered.length, total: miners.length })}
         </div>
       </div>
 
       {miners.length === 0 ? (
         <EmptyState
-          title="还没有矿机"
-          description="添加第一个 SS58 地址后，采集器会开始记录状态、算力、质押和余额历史。"
+          title={t("table.noMiners")}
+          description={t("table.noMinersDesc")}
         />
       ) : filtered.length === 0 ? (
-        <EmptyState title="没有匹配的矿机" description="调整搜索关键词或状态筛选。" />
+        <EmptyState title={t("table.noMatches")} description={t("table.noMatchesDesc")} />
       ) : (
-        <div className="overflow-x-auto">
+        <>
+        <div className="hidden overflow-x-auto md:block">
           <table className="table-base min-w-[920px]">
             <thead>
               <tr>
-                <SortHeader label="矿机" active={sortKey === "label"} dir={sortDir} onClick={() => updateSort("label")} />
-                <SortHeader label="状态" active={sortKey === "status"} dir={sortDir} onClick={() => updateSort("status")} />
-                <SortHeader label="算力" active={sortKey === "cap"} dir={sortDir} onClick={() => updateSort("cap")} />
-                <SortHeader label="质押" active={sortKey === "stake"} dir={sortDir} onClick={() => updateSort("stake")} className="hidden lg:table-cell" />
-                <th className="th hidden lg:table-cell">余额</th>
-                <SortHeader label="最后 job" active={sortKey === "lastJob"} dir={sortDir} onClick={() => updateSort("lastJob")} />
-                <SortHeader label="24h 在线率" active={sortKey === "uptime"} dir={sortDir} onClick={() => updateSort("uptime")} className="hidden md:table-cell" />
-                <th className="th hidden 2xl:table-cell">版本</th>
-                <th className="th hidden 2xl:table-cell">数据</th>
+                <SortHeader label={t("table.miner")} active={sortKey === "label"} dir={sortDir} onClick={() => updateSort("label")} />
+                <SortHeader label={t("table.status")} active={sortKey === "status"} dir={sortDir} onClick={() => updateSort("status")} />
+                <SortHeader label={t("table.capacity")} active={sortKey === "cap"} dir={sortDir} onClick={() => updateSort("cap")} />
+                <SortHeader label={t("table.stake")} active={sortKey === "stake"} dir={sortDir} onClick={() => updateSort("stake")} className="hidden lg:table-cell" />
+                <th className="th hidden lg:table-cell">{t("table.balance")}</th>
+                <SortHeader label={t("table.lastJob")} active={sortKey === "lastJob"} dir={sortDir} onClick={() => updateSort("lastJob")} />
+                <SortHeader label={t("table.uptime")} active={sortKey === "uptime"} dir={sortDir} onClick={() => updateSort("uptime")} className="hidden md:table-cell" />
+                <th className="th hidden 2xl:table-cell">{t("table.version")}</th>
+                <th className="th hidden 2xl:table-cell">{t("table.data")}</th>
               </tr>
             </thead>
             <tbody>
@@ -203,7 +204,7 @@ export function MinerTable({ miners }: { miners: MinerRow[] }) {
                     }}
                     tabIndex={0}
                     role="link"
-                    aria-label={`查看 ${miner.label}`}
+                    aria-label={t("table.viewAria", { label: miner.label })}
                   >
                     <td className="td">
                       <div className="flex items-center gap-2">
@@ -252,10 +253,17 @@ export function MinerTable({ miners }: { miners: MinerRow[] }) {
                       {formatFlopCompact(miner.balanceFlop)} <span className="text-[11px] text-muted">FLOP</span>
                     </td>
                     <td className="td">
-                      <div className="text-xs text-fg">{formatRelative(miner.lastJobAt)}</div>
+                      <div className="text-xs text-fg">
+                        {formatRelativeI18n(miner.lastJobAt, lang)}
+                      </div>
                       <div className={cn("text-[11px]", stale ? "text-warn" : "text-muted")}>
                         {miner.lastJobKind ?? "—"}
-                        {miner.lastGoodAt ? ` · 数据 ${formatDuration(miner.dataAgeSeconds)}前` : ""}
+                        {miner.lastGoodAt
+                          ? ` · ${t("table.dataAge", {
+                              age: formatDurationI18n(miner.dataAgeSeconds, lang),
+                              ago: t("common.ago"),
+                            })}`
+                          : ""}
                       </div>
                     </td>
                     <td className="td hidden md:table-cell">
@@ -270,17 +278,21 @@ export function MinerTable({ miners }: { miners: MinerRow[] }) {
                     <td className="td hidden 2xl:table-cell">
                       <div className="mono text-xs">{miner.version ?? "—"}</div>
                       {miner.upgradeStatus === "required" ? (
-                        <div className="text-[11px] text-bad">需升级</div>
+                        <div className="text-[11px] text-bad">{t("table.upgradeRequired")}</div>
                       ) : miner.upgradeStatus === "outdated" ? (
-                        <div className="text-[11px] text-warn">可升级</div>
+                        <div className="text-[11px] text-warn">{t("table.upgradeAvailable")}</div>
                       ) : null}
                     </td>
                     <td className="td hidden 2xl:table-cell">
                       <div className={cn("text-xs", stale ? "text-warn" : "text-muted")}>
-                        {miner.lastGoodAt ? formatDuration(miner.dataAgeSeconds) + "前" : "等待采集"}
+                        {miner.lastGoodAt
+                          ? `${formatDurationI18n(miner.dataAgeSeconds, lang)} ${t("common.ago")}`
+                          : t("table.waiting")}
                       </div>
                       {miner.pollFailCount > 0 ? (
-                        <div className="text-[11px] text-bad">失败 {miner.pollFailCount} 次</div>
+                        <div className="text-[11px] text-bad">
+                          {t("table.failedCount", { count: miner.pollFailCount })}
+                        </div>
                       ) : null}
                     </td>
                   </tr>
@@ -289,6 +301,72 @@ export function MinerTable({ miners }: { miners: MinerRow[] }) {
             </tbody>
           </table>
         </div>
+
+        <div className="divide-y divide-line/40 md:hidden">
+          {filtered.map((miner) => {
+            const stale = (miner.dataAgeSeconds ?? 0) > 15 * 60;
+            return (
+              <button
+                key={miner.address}
+                type="button"
+                className="block w-full px-4 py-3.5 text-left transition hover:bg-ink-800/60"
+                onClick={() => navigate(`/miners/${miner.address}`)}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-medium text-fg">{miner.label}</div>
+                    <div className="mono mt-0.5 truncate text-[11px] text-muted">
+                      {shortAddress(miner.address, 6, 6)}
+                    </div>
+                  </div>
+                  <StatusBadge availability={miner.availability} />
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2 text-[11px]">
+                  <div>
+                    <div className="text-muted">{t("table.capacity")}</div>
+                    <div className="mono mt-0.5 text-fg">
+                      {formatCompact(miner.capGn, 2)} Gₙ/s
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-muted">{t("table.stake")}</div>
+                    <div className="mono mt-0.5 text-fg">
+                      {formatFlopCompact(miner.totalStakeFlop)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-muted">{t("table.balance")}</div>
+                    <div className="mono mt-0.5 text-fg">
+                      {formatFlopCompact(miner.balanceFlop)}
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-3 text-[11px]">
+                  <span className={cn(stale ? "text-warn" : "text-muted")}>
+                    {formatRelativeI18n(miner.lastJobAt, lang)}
+                    {miner.lastGoodAt
+                      ? ` · ${formatDurationI18n(miner.dataAgeSeconds, lang)} ${t("common.ago")}`
+                      : ""}
+                  </span>
+                  <span className="flex w-24 items-center gap-2">
+                    <span className="mono text-fg">{formatPercent(miner.uptime24h, 0)}</span>
+                    <ProgressBar
+                      value={miner.uptime24h}
+                      tone={
+                        miner.uptime24h === null
+                          ? "warn"
+                          : miner.uptime24h > 0.95
+                            ? "ok"
+                            : "warn"
+                      }
+                    />
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        </>
       )}
     </div>
   );

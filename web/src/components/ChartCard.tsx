@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { EChartsOption } from "echarts";
 import { Chart } from "./Chart";
 import { cn, EmptyState } from "./ui";
+import { useI18n } from "../i18n";
 
 export function ChartCard({
   title,
@@ -9,7 +10,7 @@ export function ChartCard({
   actions,
   option,
   height = 280,
-  emptyTitle = "暂无历史数据",
+  emptyTitle,
   emptyDescription,
   className,
 }: {
@@ -22,6 +23,8 @@ export function ChartCard({
   emptyDescription?: string;
   className?: string;
 }) {
+  const { t } = useI18n();
+  const resolvedEmptyTitle = emptyTitle ?? t("empty.noHistory");
   return (
     <section className={cn("card overflow-hidden", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line/60 px-5 py-4">
@@ -35,7 +38,7 @@ export function ChartCard({
         {option ? (
           <Chart option={option} height={height} ariaLabel={title} />
         ) : (
-          <EmptyState title={emptyTitle} description={emptyDescription} />
+          <EmptyState title={resolvedEmptyTitle} description={emptyDescription} />
         )}
       </div>
     </section>

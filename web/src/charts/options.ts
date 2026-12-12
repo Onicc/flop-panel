@@ -1,5 +1,6 @@
 import type { EChartsOption } from "echarts";
 import type { MetricKey, RangeKey, Series } from "@shared/types";
+import type { Lang } from "../i18n";
 import { formatCompact, formatNumber, formatPercent } from "@shared/format";
 
 const COLORS = [
@@ -24,13 +25,10 @@ function pad(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-export function formatAxisTime(ts: number, range: RangeKey): string {
+export function formatAxisTime(ts: number, range: RangeKey, showTime = false): string {
   const date = new Date(ts);
-  if (range === "1h" || range === "24h") {
+  if (showTime || range === "1h" || range === "24h") {
     return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-  }
-  if (range === "7d") {
-    return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:00`;
   }
   return `${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
@@ -51,24 +49,40 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function formatMetricValue(value: number | null | undefined, metric: MetricKey): string {
+function formatMetricValue(
+  value: number | null | undefined,
+  metric: MetricKey,
+  lang: Lang,
+): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "—";
   switch (metric) {
     case "cap":
       return `${formatCompact(value, 2)} Gₙ/s`;
     case "online":
-      return `${value} 台`;
+      return `${value} ${lang === "zh" ? "台" : "miners"}`;
     case "balance":
     case "stake":
     case "rewards":
       return `${formatNumber(value, 2)} FLOP`;
     case "gpu_count":
-      return `${value} 张`;
+      return `${value} ${lang === "zh" ? "张" : "GPUs"}`;
     case "network_share":
       return formatPercent(value, 2);
     default:
       return String(value);
   }
+}
+
+function seriesSpan(series: Series[]): number {
+  let min = Number.POSITIVE_INFINITY;
+  let max = Number.NEGATIVE_INFINITY;
+  for (const item of series) {
+    for (const point of item.points) {
+      if (point.ts < min) min = point.ts;
+      if (point.ts > max) max = point.ts;
+    }
+  }
+  return Number.isFinite(min) && Number.isFinite(max) ? max - min : 0;
 }
 
 function axisFormatter(metric: MetricKey, value: number): string {
@@ -79,7 +93,8 @@ function axisFormatter(metric: MetricKey, value: number): string {
   return formatCompact(value, 1);
 }
 
-function baseOption(range: RangeKey, metric: MetricKey): EChartsOption {
+function baseOption(range: RangeKey, metric: MetricKey, spanMs: number): EChartsOption {
+  const showTime = range === "1h" || range === "24h" || spanMs <= 2 * 24 * 60 * 60 * 1000;
   return {
     backgroundColor: "transparent",
     animation: false,
@@ -110,7 +125,8 @@ function baseOption(range: RangeKey, metric: MetricKey): EChartsOption {
       axisLabel: {
         color: AXIS_COLOR,
         fontSize: 10,
-        formatter: (value: number) => formatAxisTime(value, range),
+        hideOverlap: true,
+        formatter: (value: number) => formatAxisTime(value, range, showTime),
       },
       splitLine: { show: false },
     },
@@ -135,6 +151,7 @@ function pointsFor(series: Series): Array<[number, number | null]> {
 function axisTooltip(
   params: unknown,
   metric: MetricKey,
+  lang: Lang,
   options: { total?: boolean; suffix?: string } = {},
 ): string {
   const list = Array.isArray(params) ? params : [params];
@@ -159,14 +176,13 @@ function axisTooltip(
     }
     html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;line-height:20px">`;
     html += `<span>${entry.marker ?? ""}${escapeHtml(entry.seriesName ?? "")}</span>`;
-    html += `<b style="color:#e8eef8">${formatMetricValue(value, metric)}</b>`;
+    html += `<b style="color:#e8eef8">${formatMetricValue(value, metric, lang)}</b>`;
     html += `</div>`;
   }
   if (options.total && hasTotal) {
-    html += `<div style="margin-top:6px;padding-top:6px;border-top:1px solid #1d3350;display:flex;justify-content:space-between;gap:16px"><span>合计</span><b style="color:#38bdf8">${formatMetricValue(
-      total,
-      metric,
-    )}</b></div>`;
+    html += `<div style="margin-top:6px;padding-top:6px;border-top:1px solid #1d3350;display:flex;justify-content:space-between;gap:16px"><span>${
+      lang === "zh" ? "合计" : "Total"
+    }</span><b style="color:#38bdf8">${formatMetricValue(total, metric, lang)}</b></div>`;
   }
   if (options.suffix) {
     html += `<div style="margin-top:4px;color:#8ba2bd;font-size:11px">${escapeHtml(
@@ -176,13 +192,18 @@ function axisTooltip(
   return html;
 }
 
-export function buildStackedCapOption(series: Series[], range: RangeKey): EChartsOption | null {
+export function buildStackedCapOption(
+  series: Series[],
+  range: RangeKey,
+  lang: Lang,
+): EChartsOption | null {
   const live = series.filter((item) => item.kind === "live" && item.points.length > 0);
   if (live.length === 0) return null;
-  const option = baseOption(range, "cap");
+  const option = baseOption(range, "cap", seriesSpan(live));
   option.tooltip = {
     ...(option.tooltip as object),
-    formatter: (params: unknown) => axisTooltip(params, "cap", { total: live.length > 1 }),
+    formatter: (params: unknown) =>
+      axisTooltip(params, "cap", lang, { total: live.length > 1 }),
   };
   option.series = live.map((item, index) => {
     const color = COLORS[index % COLORS.length];
@@ -205,14 +226,18 @@ export function buildStackedCapOption(series: Series[], range: RangeKey): EChart
   return option;
 }
 
-export function buildCalibrationOption(series: Series[], range: RangeKey): EChartsOption | null {
+export function buildCalibrationOption(
+  series: Series[],
+  range: RangeKey,
+  lang: Lang,
+): EChartsOption | null {
   const calibration = series.find((item) => item.kind === "calibration" && item.points.length > 0);
   if (!calibration) return null;
-  const option = baseOption(range, "cap");
+  const option = baseOption(range, "cap", seriesSpan([calibration]));
   option.legend = { show: false };
   option.tooltip = {
     ...(option.tooltip as object),
-    formatter: (params: unknown) => axisTooltip(params, "cap"),
+    formatter: (params: unknown) => axisTooltip(params, "cap", lang),
   };
   option.series = [
     {
@@ -236,10 +261,11 @@ export function buildOnlineOption(
   series: Series[],
   range: RangeKey,
   totalMiners: number,
+  lang: Lang,
 ): EChartsOption | null {
   const online = series.find((item) => item.kind === "live" && item.points.length > 0);
   if (!online) return null;
-  const option = baseOption(range, "online");
+  const option = baseOption(range, "online", seriesSpan([online]));
   option.legend = { show: false };
   option.yAxis = {
     ...(option.yAxis as object),
@@ -250,11 +276,11 @@ export function buildOnlineOption(
   };
   option.tooltip = {
     ...(option.tooltip as object),
-    formatter: (params: unknown) => axisTooltip(params, "online"),
+    formatter: (params: unknown) => axisTooltip(params, "online", lang),
   };
   option.series = [
     {
-      name: "在线矿机数",
+      name: lang === "zh" ? "在线矿机数" : "Online miners",
       type: "line",
       data: pointsFor(online),
       showSymbol: online.points.length <= 1,
@@ -273,17 +299,18 @@ export function buildOnlineOption(
 export function buildCapWithCalibrationOption(
   series: Series[],
   range: RangeKey,
+  lang: Lang,
 ): EChartsOption | null {
   const live = series.find((item) => item.kind === "live" && item.points.length > 0);
   const calibration = series.find(
     (item) => item.kind === "calibration" && item.points.length > 0,
   );
   if (!live && !calibration) return null;
-  const option = baseOption(range, "cap");
+  const option = baseOption(range, "cap", seriesSpan(series));
   option.legend = { show: Boolean(live && calibration) };
   option.tooltip = {
     ...(option.tooltip as object),
-    formatter: (params: unknown) => axisTooltip(params, "cap"),
+    formatter: (params: unknown) => axisTooltip(params, "cap", lang),
   };
   const chartSeries: NonNullable<EChartsOption["series"]> = [];
   if (live) {
@@ -321,10 +348,11 @@ export function buildCapWithCalibrationOption(
 export function buildPerMinerOnlineOption(
   series: Series[],
   range: RangeKey,
+  lang: Lang,
 ): EChartsOption | null {
   const online = series.find((item) => item.kind === "live" && item.points.length > 0);
   if (!online) return null;
-  const option = baseOption(range, "online");
+  const option = baseOption(range, "online", seriesSpan([online]));
   option.legend = { show: false };
   option.yAxis = {
     ...(option.yAxis as object),
@@ -334,7 +362,8 @@ export function buildPerMinerOnlineOption(
     axisLabel: {
       color: AXIS_COLOR,
       fontSize: 10,
-      formatter: (value: number) => (value === 1 ? "在线" : value === 0 ? "离线" : ""),
+      formatter: (value: number) =>
+        value === 1 ? (lang === "zh" ? "在线" : "Online") : value === 0 ? (lang === "zh" ? "离线" : "Offline") : "",
     },
   };
   option.tooltip = {
@@ -344,7 +373,18 @@ export function buildPerMinerOnlineOption(
       const first = list[0] as { axisValue?: number; value?: [number, number | null] } | undefined;
       const ts = first?.axisValue;
       const value = Array.isArray(first?.value) ? first.value[1] : null;
-      const label = value === 1 ? "在线" : value === 0 ? "离线" : "无数据";
+      const label =
+        value === 1
+          ? lang === "zh"
+            ? "在线"
+            : "Online"
+          : value === 0
+            ? lang === "zh"
+              ? "离线"
+              : "Offline"
+            : lang === "zh"
+              ? "无数据"
+              : "No data";
       return `<div style="margin-bottom:4px;color:#8ba2bd">${
         typeof ts === "number" ? formatTooltipTime(ts) : ""
       }</div><b style="color:#e8eef8">${label}</b>`;
@@ -352,7 +392,7 @@ export function buildPerMinerOnlineOption(
   };
   option.series = [
     {
-      name: "在线状态",
+      name: lang === "zh" ? "在线状态" : "Online status",
       type: "line",
       data: pointsFor(online),
       showSymbol: online.points.length <= 1,
@@ -372,14 +412,15 @@ export function buildMetricOption(
   series: Series[],
   range: RangeKey,
   metric: MetricKey,
+  lang: Lang,
 ): EChartsOption | null {
   const live = series.find((item) => item.kind === "live" && item.points.length > 0);
   if (!live) return null;
-  const option = baseOption(range, metric);
+  const option = baseOption(range, metric, seriesSpan([live]));
   option.legend = { show: false };
   option.tooltip = {
     ...(option.tooltip as object),
-    formatter: (params: unknown) => axisTooltip(params, metric),
+    formatter: (params: unknown) => axisTooltip(params, metric, lang),
   };
   const color =
     metric === "balance"

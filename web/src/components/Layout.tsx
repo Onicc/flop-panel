@@ -1,25 +1,37 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Activity,
+  Cpu,
   LayoutDashboard,
   LogOut,
   RefreshCw,
-  Settings,
-  ShieldCheck,
+  Server,
 } from "lucide-react";
-import { ApiError, logout, refresh } from "../api/client";
-import { useNow, useSession } from "../hooks/useSession";
+import { getStatus, logout, refresh } from "../api/client";
+import { useNow } from "../hooks/useSession";
+import {
+  LanguageToggle,
+  apiErrorMessage,
+  formatRelativeI18n,
+  useI18n,
+} from "../i18n";
 import { cn } from "./ui";
 
 export function Layout() {
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const session = useSession();
   const now = useNow(30_000);
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const statusQuery = useQuery({
+    queryKey: ["status"],
+    queryFn: getStatus,
+    refetchInterval: 60_000,
+    staleTime: 30_000,
+  });
+  const status = statusQuery.data?.status;
 
   useEffect(() => {
     if (!notice) return;
@@ -31,10 +43,10 @@ export function Layout() {
     setRefreshing(true);
     try {
       await refresh();
-      setNotice("已排队刷新，采集器会在限速范围内更新");
+      setNotice(t("layout.refreshQueued"));
       await queryClient.invalidateQueries();
     } catch (error) {
-      setNotice(error instanceof ApiError ? error.message : "刷新失败");
+      setNotice(apiErrorMessage(error, t, lang) || t("layout.refreshFailed"));
     } finally {
       setRefreshing(false);
     }
@@ -50,9 +62,20 @@ export function Layout() {
   };
 
   const navItems = [
-    { to: "/", label: "总览", icon: LayoutDashboard, end: true },
-    { to: "/settings", label: "矿机管理", icon: Settings, end: false },
+    { to: "/", label: t("nav.overview"), icon: LayoutDashboard, end: true },
+    { to: "/miners", label: t("nav.miners"), icon: Cpu, end: false },
+    { to: "/system", label: t("nav.system"), icon: Server, end: false },
   ];
+
+  const circuitOpen = status?.circuitOpenUntil && status.circuitOpenUntil > now;
+  const statusLabel = !status
+    ? t("layout.statusUnknown")
+    : circuitOpen
+      ? t("status.circuitOpen")
+      : status.running
+        ? t("status.collectorActive")
+        : t("status.collectorPaused");
+  const statusTone = !status ? "bg-muted" : circuitOpen ? "bg-warn" : status.running ? "bg-ok" : "bg-muted";
 
   return (
     <div className="min-h-screen">
@@ -62,8 +85,8 @@ export function Layout() {
             F
           </div>
           <div>
-            <div className="text-sm font-semibold tracking-wide text-fg">FLOP 矿机监控台</div>
-            <div className="text-[11px] text-muted">Testnet · 本地缓存</div>
+            <div className="text-sm font-semibold tracking-wide text-fg">{t("appName")}</div>
+            <div className="text-[11px] text-muted">{t("appTagline")}</div>
           </div>
         </div>
 
@@ -84,35 +107,19 @@ export function Layout() {
           })}
         </nav>
 
-        <div className="mt-6 rounded-xl border border-line/70 bg-ink-900/60 p-3.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-fg">
-            <ShieldCheck className="h-4 w-4 text-ok" />
-            低频采集 · 永不丢历史
-          </div>
-          <p className="mt-2 text-[11px] leading-5 text-muted">
-            浏览器只读本地 SQLite。上游异常时展示最后好值，不会清空矿机。
-          </p>
-          <div className="mt-3 flex items-center gap-2 text-[11px] text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-ok" />
-            testnet.flopscan.io
-          </div>
-        </div>
-
         <div className="mt-auto space-y-3 pt-6">
-          <div className="rounded-xl border border-line/60 bg-ink-900/40 px-3 py-2.5">
-            <div className="flex items-center gap-2 text-xs text-fg">
-              <Activity className="h-3.5 w-3.5 text-accent" />
-              本地时间 {new Date(now).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}
-            </div>
-            <div className="mt-1 text-[11px] text-muted">会话：单用户密码保护</div>
+          <div className="px-2 text-[11px] text-muted">
+            {t("layout.localTime")}{" "}
+            {new Date(now).toLocaleTimeString(lang === "zh" ? "zh-CN" : "en-US", {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
           </div>
           <button type="button" className="btn btn-ghost w-full justify-start" onClick={handleLogout}>
             <LogOut className="h-4 w-4" />
-            退出登录
+            {t("common.logout")}
           </button>
-          <div className="px-2 text-[11px] text-muted/70">
-            v1.0.0 · {session.data?.authenticated ? "已认证" : "未认证"}
-          </div>
+          <div className="px-2 text-[11px] text-muted/70">v1.0.1</div>
         </div>
       </aside>
 
@@ -123,11 +130,21 @@ export function Layout() {
               <div className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-accent to-blue-600 text-sm font-black text-ink-950">
                 F
               </div>
-              <span className="text-sm font-semibold">FLOP 监控台</span>
+              <span className="text-sm font-semibold sm:hidden">FLOP</span>
+              <span className="hidden text-sm font-semibold sm:inline">{t("appName")}</span>
+              <span
+                className={cn("h-1.5 w-1.5 rounded-full", statusTone)}
+                title={statusLabel}
+              />
             </div>
             <div className="hidden items-center gap-2 text-xs text-muted lg:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-ok" />
-              只读缓存 · 上游低频采集
+              <span className={cn("h-2 w-2 rounded-full", statusTone)} />
+              <span>{statusLabel}</span>
+              {status?.lastMinerSuccessAt ? (
+                <span className="text-muted/70">
+                  · {t("status.lastSuccess", { time: formatRelativeI18n(status.lastMinerSuccessAt, lang) })}
+                </span>
+              ) : null}
             </div>
             <div className="flex items-center gap-2">
               {notice ? (
@@ -135,20 +152,23 @@ export function Layout() {
                   {notice}
                 </span>
               ) : null}
+              <LanguageToggle />
               <button
                 type="button"
                 className="btn px-2.5 py-1.5 text-xs"
                 onClick={handleRefresh}
                 disabled={refreshing}
+                title={t("common.refresh")}
+                aria-label={t("common.refresh")}
               >
                 <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
-                <span className="hidden sm:inline">刷新</span>
+                <span className="hidden sm:inline">{t("common.refresh")}</span>
               </button>
               <button
                 type="button"
                 className="btn btn-ghost px-2.5 py-1.5 text-xs lg:hidden"
                 onClick={handleLogout}
-                aria-label="退出登录"
+                aria-label={t("common.logout")}
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -162,7 +182,7 @@ export function Layout() {
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-ink-950/90 backdrop-blur-xl lg:hidden">
-        <div className="grid grid-cols-2">
+        <div className="grid grid-cols-3">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (

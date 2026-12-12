@@ -16,17 +16,14 @@ import {
 import type { MinerEvent, RangeKey } from "@shared/types";
 import {
   formatCompact,
-  formatDateTime,
-  formatDuration,
   formatFlop,
   formatFlopCompact,
   formatH100e,
   formatNumber,
   formatPercent,
-  formatRelative,
   shortAddress,
 } from "@shared/format";
-import { ApiError, getMinerDetail, refresh } from "../api/client";
+import { getMinerDetail, refresh } from "../api/client";
 import {
   buildCapWithCalibrationOption,
   buildMetricOption,
@@ -45,6 +42,14 @@ import {
   StatusBadge,
   cn,
 } from "../components/ui";
+import {
+  apiErrorMessage,
+  formatDateTimeI18n,
+  formatDurationI18n,
+  formatRelativeI18n,
+  localizeSeries,
+  useI18n,
+} from "../i18n";
 
 type TabKey = "overview" | "events" | "work" | "raw";
 
@@ -58,7 +63,9 @@ function asArray(value: unknown): unknown[] {
 }
 
 function text(value: unknown): string {
-  return typeof value === "string" && value.trim() ? value : "—";
+  if (typeof value === "string" && value.trim()) return value;
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return "—";
 }
 
 function Meta({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
@@ -72,24 +79,20 @@ function Meta({ label, value, sub }: { label: string; value: React.ReactNode; su
 }
 
 function EventsTable({ events }: { events: MinerEvent[] }) {
+  const { t, lang } = useI18n();
   if (events.length === 0) {
-    return (
-      <EmptyState
-        title="暂无可展示事件"
-        description="校准事件和质押事件会在矿机详情成功采集后写入本地数据库。"
-      />
-    );
+    return <EmptyState title={t("detail.events.emptyTitle")} description={t("detail.events.emptyDesc")} />;
   }
   return (
     <div className="overflow-x-auto">
       <table className="table-base min-w-[720px]">
         <thead>
           <tr>
-            <th className="th">类型</th>
-            <th className="th">事件</th>
-            <th className="th">区块</th>
-            <th className="th">时间</th>
-            <th className="th">容量</th>
+            <th className="th">{t("detail.events.type")}</th>
+            <th className="th">{t("detail.events.event")}</th>
+            <th className="th">{t("detail.events.block")}</th>
+            <th className="th">{t("detail.events.time")}</th>
+            <th className="th">{t("detail.events.capacity")}</th>
           </tr>
         </thead>
         <tbody>
@@ -104,12 +107,12 @@ function EventsTable({ events }: { events: MinerEvent[] }) {
                       : "border-accent/30 bg-accent/10 text-accent",
                   )}
                 >
-                  {event.kind === "calibration" ? "校准" : "质押"}
+                  {event.kind === "calibration" ? t("common.calibration") : t("common.staking")}
                 </span>
               </td>
               <td className="td text-xs text-fg">{event.event}</td>
               <td className="td mono text-xs text-muted">{event.blockNumber ?? "—"}</td>
-              <td className="td text-xs text-muted">{formatDateTime(event.ts)}</td>
+              <td className="td text-xs text-muted">{formatDateTimeI18n(event.ts, lang)}</td>
               <td className="td mono text-xs text-fg">
                 {event.capGn === null ? "—" : `${formatCompact(event.capGn, 2)} Gₙ/s`}
               </td>
@@ -122,6 +125,7 @@ function EventsTable({ events }: { events: MinerEvent[] }) {
 }
 
 export function MinerDetailPage() {
+  const { t, lang } = useI18n();
   const { address } = useParams<{ address: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -147,12 +151,30 @@ export function MinerDetailPage() {
   const options = useMemo(() => {
     if (!data) return null;
     return {
-      cap: buildCapWithCalibrationOption(data.history.cap.series, range),
-      online: buildPerMinerOnlineOption(data.history.online.series, range),
-      balance: buildMetricOption(data.history.balance.series, range, "balance"),
-      stake: buildMetricOption(data.history.stake.series, range, "stake"),
+      cap: buildCapWithCalibrationOption(
+        localizeSeries(data.history.cap.series, t),
+        range,
+        lang,
+      ),
+      online: buildPerMinerOnlineOption(
+        localizeSeries(data.history.online.series, t),
+        range,
+        lang,
+      ),
+      balance: buildMetricOption(
+        localizeSeries(data.history.balance.series, t),
+        range,
+        "balance",
+        lang,
+      ),
+      stake: buildMetricOption(
+        localizeSeries(data.history.stake.series, t),
+        range,
+        "stake",
+        lang,
+      ),
     };
-  }, [data, range]);
+  }, [data, range, lang, t]);
 
   if (!address) {
     navigate("/", { replace: true });
@@ -164,7 +186,7 @@ export function MinerDetailPage() {
       <div className="space-y-6">
         <Skeleton className="h-8 w-40" />
         <Skeleton className="h-24 w-full" />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-6">
           {Array.from({ length: 6 }).map((_, index) => (
             <Skeleton key={index} className="h-[132px]" />
           ))}
@@ -176,7 +198,7 @@ export function MinerDetailPage() {
   if (query.isError && !data) {
     return (
       <ErrorState
-        message={query.error instanceof Error ? query.error.message : "无法加载矿机详情"}
+        message={apiErrorMessage(query.error, t, lang)}
         onRetry={() => void query.refetch()}
       />
     );
@@ -185,7 +207,9 @@ export function MinerDetailPage() {
 
   const miner = data.miner;
   const gpu = miner.gpuModels[0];
-  const calEvents = asArray(data.calibrationEvents);
+  const calibrationEventCount = data.events.filter(
+    (event) => event.kind === "calibration",
+  ).length;
   const sponsors = asArray(data.sponsorPositions).map(asRecord).filter(Boolean) as Array<
     Record<string, unknown>
   >;
@@ -194,20 +218,20 @@ export function MinerDetailPage() {
     setRefreshing(true);
     try {
       await refresh(address);
-      setNotice("已排队刷新该矿机");
+      setNotice(t("detail.refreshQueued"));
       await queryClient.invalidateQueries({ queryKey: ["miner", address] });
     } catch (error) {
-      setNotice(error instanceof ApiError ? error.message : "刷新失败");
+      setNotice(apiErrorMessage(error, t, lang) || t("detail.refreshFailed"));
     } finally {
       setRefreshing(false);
     }
   };
 
   const tabs: Array<{ key: TabKey; label: string }> = [
-    { key: "overview", label: "概览" },
-    { key: "events", label: `事件 ${data.events.length}` },
-    { key: "work", label: "Work sessions" },
-    { key: "raw", label: "原始 JSON" },
+    { key: "overview", label: t("detail.tabs.overview") },
+    { key: "events", label: t("detail.tabs.events", { count: data.events.length }) },
+    { key: "work", label: t("detail.tabs.work") },
+    { key: "raw", label: t("detail.tabs.raw") },
   ];
 
   return (
@@ -215,13 +239,18 @@ export function MinerDetailPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link to="/" className="btn btn-ghost px-2.5 py-1.5 text-xs">
           <ArrowLeft className="h-3.5 w-3.5" />
-          返回总览
+          {t("detail.back")}
         </Link>
         <div className="flex flex-wrap items-center gap-2">
           <RangeTabs value={range} onChange={setRange} />
-          <button type="button" className="btn px-3 py-1.5 text-xs" onClick={handleRefresh} disabled={refreshing}>
+          <button
+            type="button"
+            className="btn px-3 py-1.5 text-xs"
+            onClick={handleRefresh}
+            disabled={refreshing}
+          >
             <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
-            刷新此矿机
+            {t("detail.refresh")}
           </button>
         </div>
       </div>
@@ -232,14 +261,18 @@ export function MinerDetailPage() {
             <StatusBadge availability={miner.availability} />
             {miner.calibrationPhase ? (
               <span className="badge border-violet/30 bg-violet/10 text-violet">
-                校准 {miner.calibrationPhase}
+                {t("detail.calibrationBadge", { phase: miner.calibrationPhase })}
               </span>
             ) : null}
             {miner.blacklisted ? (
-              <span className="badge border-bad/30 bg-bad/10 text-bad">黑名单</span>
+              <span className="badge border-bad/30 bg-bad/10 text-bad">
+                {t("detail.blacklisted")}
+              </span>
             ) : null}
             {miner.upgradeStatus === "required" ? (
-              <span className="badge border-bad/30 bg-bad/10 text-bad">需升级</span>
+              <span className="badge border-bad/30 bg-bad/10 text-bad">
+                {t("detail.upgradeRequired")}
+              </span>
             ) : null}
           </div>
           <h1 className="mt-2 text-balance text-2xl font-semibold tracking-tight">{miner.label}</h1>
@@ -249,22 +282,26 @@ export function MinerDetailPage() {
           </div>
         </div>
         <div className="text-right text-xs text-muted">
-          <div>数据年龄 {formatDuration(miner.dataAgeSeconds)}</div>
-          <div className="mt-1">更新于 {formatRelative(miner.lastGoodAt)}</div>
+          <div>{t("detail.dataAge", { age: formatDurationI18n(miner.dataAgeSeconds, lang) })}</div>
+          <div className="mt-1">
+            {t("detail.updatedAt", { time: formatRelativeI18n(miner.lastGoodAt, lang) })}
+          </div>
           {notice ? <div className="mt-1 text-accent">{notice}</div> : null}
         </div>
       </div>
 
-      {miner.error ? <InlineError message={`最近采集错误：${miner.error}`} /> : null}
+      {miner.error ? (
+        <InlineError message={t("detail.lastError", { error: miner.error })} />
+      ) : null}
       {query.isError ? (
         <div className="rounded-xl border border-warn/30 bg-warn/10 px-4 py-2.5 text-xs text-warn">
-          自动刷新失败，正在展示上一次成功加载的数据。
+          {t("detail.autoRefreshFailed")}
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-6">
         <KpiCard
-          label="校准算力"
+          label={t("detail.kpi.capacity")}
           value={
             <span>
               {formatCompact(miner.capGn, 2)}
@@ -276,86 +313,106 @@ export function MinerDetailPage() {
           tone="accent"
         />
         <KpiCard
-          label="总质押"
+          label={t("detail.kpi.totalStake")}
           value={
             <span>
               {formatFlopCompact(miner.totalStakeFlop)}
               <span className="ml-1 text-xs font-normal text-muted">FLOP</span>
             </span>
           }
-          sub={`Self ${formatFlopCompact(miner.selfStakeWei)} · Sponsored ${formatFlopCompact(
-            miner.sponsoredStakeWei,
-          )}`}
+          sub={t("detail.kpi.selfSponsored", {
+            self: formatFlopCompact(miner.selfStakeWei),
+            sponsored: formatFlopCompact(miner.sponsoredStakeWei),
+          })}
           icon={<Wallet className="h-4 w-4" />}
         />
         <KpiCard
-          label="账户余额"
+          label={t("detail.kpi.balance")}
           value={
             <span>
               {formatFlopCompact(miner.balanceFlop)}
               <span className="ml-1 text-xs font-normal text-muted">FLOP</span>
             </span>
           }
-          sub="账户余额每 15 分钟采样"
+          sub={t("detail.kpi.balanceSub")}
           icon={<Coins className="h-4 w-4" />}
         />
         <KpiCard
-          label="GPU"
+          label={t("detail.kpi.gpu")}
           value={formatNumber(miner.gpuCount)}
-          sub={gpu ? `${gpu.count}× ${gpu.name.replace(/^NVIDIA\s+/i, "")}` : "未声明"}
+          sub={
+            gpu ? (
+              <span className="block truncate" title={gpu.name}>
+                {gpu.count}× {gpu.name.replace(/^NVIDIA\s+/i, "")}
+              </span>
+            ) : (
+              t("detail.kpi.gpuUndeclared")
+            )
+          }
           icon={<HardDrive className="h-4 w-4" />}
         />
         <KpiCard
-          label="累计奖励"
+          label={t("detail.kpi.rewards")}
           value={
             <span>
               {formatFlopCompact(miner.totalRewardsFlop)}
               <span className="ml-1 text-xs font-normal text-muted">FLOP</span>
             </span>
           }
-          sub={`Slashed ${formatFlopCompact(miner.totalSlashedFlop)} FLOP`}
+          sub={t("detail.kpi.rewardsSub", { value: formatFlopCompact(miner.totalSlashedFlop) })}
           icon={<Layers className="h-4 w-4" />}
         />
         <KpiCard
-          label="风险"
+          label={t("detail.kpi.risk")}
           value={formatNumber(miner.strikes)}
           sub={
             miner.blacklisted
-              ? "黑名单"
+              ? t("detail.kpi.riskBlacklisted")
               : miner.isActive === null
-                ? "注册状态未知"
+                ? t("detail.kpi.riskUnknown")
                 : miner.isActive
-                  ? "注册有效"
-                  : "未激活"
+                  ? t("detail.kpi.riskActive")
+                  : t("detail.kpi.riskInactive")
           }
           icon={<ShieldAlert className="h-4 w-4" />}
           tone={miner.blacklisted || (miner.strikes ?? 0) > 0 ? "bad" : "ok"}
         />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Meta
-          label="最后上报"
-          value={formatRelative(miner.lastSeenAt)}
-          sub={formatDateTime(miner.lastSeenAt)}
+          label={t("detail.meta.lastSeen")}
+          value={formatRelativeI18n(miner.lastSeenAt, lang)}
+          sub={formatDateTimeI18n(miner.lastSeenAt, lang)}
         />
         <Meta
-          label="最后 job"
-          value={formatRelative(miner.lastJobAt)}
-          sub={miner.lastJobKind ? `类型 ${miner.lastJobKind}` : "未报告"}
+          label={t("detail.meta.lastJob")}
+          value={formatRelativeI18n(miner.lastJobAt, lang)}
+          sub={
+            miner.lastJobKind
+              ? t("detail.meta.jobType", { kind: miner.lastJobKind })
+              : t("detail.meta.notReported")
+          }
         />
         <Meta
-          label="24h 在线率"
+          label={t("detail.meta.uptime")}
           value={formatPercent(miner.uptime24h, 1)}
-          sub={`轮询间隔 ${data.status.pollIntervalSeconds}s`}
+          sub={t("detail.meta.interval", { interval: data.status.pollIntervalSeconds })}
         />
         <Meta
-          label="校准到期"
-          value={miner.calibrationExpiresAt ? formatDateTime(miner.calibrationExpiresAt) : "—"}
+          label={t("detail.meta.calibrationExpiry")}
+          value={
+            miner.calibrationExpiresAt
+              ? formatDateTimeI18n(miner.calibrationExpiresAt, lang)
+              : "—"
+          }
           sub={
             miner.calibrationExpiresBlock
-              ? `区块 #${formatNumber(miner.calibrationExpiresBlock)}（估算）`
-              : "未报告"
+              ? t("detail.meta.estimatedBlock", {
+                  block: formatNumber(miner.calibrationExpiresBlock),
+                  estimated: t("common.estimated"),
+                })
+              : t("detail.meta.notReported")
           }
         />
       </div>
@@ -363,19 +420,29 @@ export function MinerDetailPage() {
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
           className="xl:col-span-2"
-          title="算力历史"
-          subtitle="蓝色实线为采集快照；紫色虚线为 calibrationReport.events 重建的校准容量"
+          title={t("detail.charts.capTitle")}
+          subtitle={t("detail.charts.capSubtitle")}
           option={options.cap}
           height={320}
-          emptyTitle="暂无算力历史"
-          emptyDescription="校准事件回溯需要矿机详情接口返回 calibrationReport.events。"
+          emptyTitle={t("detail.charts.capEmpty")}
+          emptyDescription={t("detail.charts.capEmptyDesc")}
         />
-        <ChartCard title="在线状态" subtitle="每个时间桶取最后一条快照" option={options.online} height={250} />
-        <ChartCard title="账户余额" subtitle="FLOP；余额采样间隔 15 分钟" option={options.balance} height={250} />
+        <ChartCard
+          title={t("detail.charts.onlineTitle")}
+          subtitle={t("detail.charts.onlineSubtitle")}
+          option={options.online}
+          height={250}
+        />
+        <ChartCard
+          title={t("detail.charts.balanceTitle")}
+          subtitle={t("detail.charts.balanceSubtitle")}
+          option={options.balance}
+          height={250}
+        />
         <ChartCard
           className="xl:col-span-2"
-          title="总质押"
-          subtitle="Self + Sponsored + Delegated，FLOP"
+          title={t("detail.charts.stakeTitle")}
+          subtitle={t("detail.charts.stakeSubtitle")}
           option={options.stake}
           height={250}
         />
@@ -389,7 +456,9 @@ export function MinerDetailPage() {
             onClick={() => setTab(item.key)}
             className={cn(
               "rounded-lg px-3 py-1.5 text-xs font-medium transition",
-              tab === item.key ? "bg-accent/15 text-accent" : "text-muted hover:bg-ink-800 hover:text-fg",
+              tab === item.key
+                ? "bg-accent/15 text-accent"
+                : "text-muted hover:bg-ink-800 hover:text-fg",
             )}
           >
             {item.label}
@@ -399,19 +468,42 @@ export function MinerDetailPage() {
 
       {tab === "overview" ? (
         <div className="grid gap-4 xl:grid-cols-2">
-          <SectionCard title="校准与租约" subtitle="来自 miner.calibration 与 calibrationReport">
+          <SectionCard
+            title={t("detail.calibration.title")}
+            subtitle={t("detail.calibration.subtitle")}
+          >
             <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
               {[
-                ["阶段", miner.calibrationPhase ?? "—"],
-                ["租约状态", miner.leaseState ?? "—"],
-                ["校准容量", miner.capGn === null ? "—" : `${formatCompact(miner.capGn, 2)} Gₙ/s`],
-                ["H100e", formatH100e(miner.h100e)],
-                ["到期区块", miner.calibrationExpiresBlock ? `#${formatNumber(miner.calibrationExpiresBlock)}` : "—"],
-                ["估算到期", formatDateTime(miner.calibrationExpiresAt)],
-                ["注册区块", miner.registeredBlock ? `#${formatNumber(miner.registeredBlock)}` : "—"],
-                ["校验事件数", formatNumber(calEvents.length)],
+                [t("detail.calibration.phase"), miner.calibrationPhase ?? "—"],
+                [t("detail.calibration.lease"), miner.leaseState ?? "—"],
+                [
+                  t("detail.calibration.capacity"),
+                  miner.capGn === null ? "—" : `${formatCompact(miner.capGn, 2)} Gₙ/s`,
+                ],
+                [t("detail.calibration.h100e"), formatH100e(miner.h100e)],
+                [
+                  t("detail.calibration.expiresBlock"),
+                  miner.calibrationExpiresBlock
+                    ? `#${formatNumber(miner.calibrationExpiresBlock)}`
+                    : "—",
+                ],
+                [
+                  t("detail.calibration.estimatedExpiry"),
+                  formatDateTimeI18n(miner.calibrationExpiresAt, lang),
+                ],
+                [
+                  t("detail.calibration.registeredBlock"),
+                  miner.registeredBlock ? `#${formatNumber(miner.registeredBlock)}` : "—",
+                ],
+                [
+                  t("detail.calibration.verifiedEvents"),
+                  formatNumber(calibrationEventCount),
+                ],
               ].map(([label, value]) => (
-                <div key={label} className="flex items-center justify-between gap-4 border-b border-line/30 pb-2">
+                <div
+                  key={label}
+                  className="flex items-center justify-between gap-4 border-b border-line/30 pb-2"
+                >
                   <dt className="text-xs text-muted">{label}</dt>
                   <dd className="mono text-right text-xs text-fg">{value}</dd>
                 </div>
@@ -419,9 +511,12 @@ export function MinerDetailPage() {
             </dl>
           </SectionCard>
 
-          <SectionCard title="GPU 清单" subtitle="self-reported · declaredGpuInventory">
+          <SectionCard title={t("detail.gpu.title")} subtitle={t("detail.gpu.subtitle")}>
             {miner.gpuModels.length === 0 ? (
-              <EmptyState title="未声明 GPU" description="矿机尚未上报 GPU 清单。" />
+              <EmptyState
+                title={t("detail.gpu.undeclaredTitle")}
+                description={t("detail.gpu.undeclaredDesc")}
+              />
             ) : (
               <div className="space-y-2">
                 {miner.gpuModels.map((item) => (
@@ -432,7 +527,9 @@ export function MinerDetailPage() {
                     <div className="min-w-0">
                       <div className="truncate text-xs text-fg">{item.name}</div>
                       <div className="text-[11px] text-muted">
-                        {item.memoryMib ? `${Math.round(item.memoryMib / 1024)} GB 显存` : "显存未报告"}
+                        {item.memoryMib
+                          ? t("detail.gpu.vram", { gb: Math.round(item.memoryMib / 1024) })
+                          : t("detail.gpu.vramUnknown")}
                       </div>
                     </div>
                     <div className="mono text-sm text-accent">{item.count}×</div>
@@ -442,34 +539,45 @@ export function MinerDetailPage() {
             )}
           </SectionCard>
 
-          <SectionCard title="Work 摘要" subtitle="来自 miner.work">
+          <SectionCard title={t("detail.work.title")} subtitle={t("detail.work.subtitle")}>
             <div className="grid grid-cols-3 gap-3">
               {[
-                ["Settled", data.work.settled],
-                ["Committed", data.work.committed],
-                ["In flight", data.work.inFlight],
+                [t("detail.work.settled"), data.work.settled],
+                [t("detail.work.committed"), data.work.committed],
+                [t("detail.work.inFlight"), data.work.inFlight],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-xl border border-line/50 bg-ink-950/40 p-3 text-center">
+                <div
+                  key={label}
+                  className="rounded-xl border border-line/50 bg-ink-950/40 p-3 text-center"
+                >
                   <div className="text-[10px] uppercase tracking-[0.1em] text-muted">{label}</div>
-                  <div className="mono mt-1 text-xl text-fg">{formatNumber(value as number | null)}</div>
+                  <div className="mono mt-1 text-xl text-fg">
+                    {formatNumber(value as number | null)}
+                  </div>
                 </div>
               ))}
             </div>
-            <div className="mt-3 text-[11px] leading-5 text-muted">
-              Work sessions 的详细列表在「Work sessions」标签页。面板不展示或存储钱包私钥。
-            </div>
+            <div className="mt-3 text-[11px] leading-5 text-muted">{t("detail.work.note")}</div>
           </SectionCard>
 
-          <SectionCard title="账户与采集" subtitle="本地缓存元数据">
+          <SectionCard title={t("detail.account.title")} subtitle={t("detail.account.subtitle")}>
             <dl className="space-y-3 text-sm">
               {[
-                ["余额", `${formatFlop(miner.balanceWei)} FLOP`],
-                ["累计奖励", `${formatFlop(miner.totalRewardsWei)} FLOP`],
-                ["累计 Slash", `${formatFlop(miner.totalSlashedWei)} FLOP`],
-                ["最近采集错误", miner.pollFailCount > 0 ? `${miner.error ?? "未知"}（${miner.pollFailCount} 次）` : "无"],
-                ["上游地址", data.status.upstreamBaseUrl],
+                [t("detail.account.balance"), `${formatFlop(miner.balanceWei)} FLOP`],
+                [t("detail.account.rewards"), `${formatFlop(miner.totalRewardsWei)} FLOP`],
+                [t("detail.account.slashed"), `${formatFlop(miner.totalSlashedWei)} FLOP`],
+                [
+                  t("detail.account.lastError"),
+                  miner.pollFailCount > 0
+                    ? `${miner.error ?? t("common.unknown")} (${miner.pollFailCount})`
+                    : t("detail.account.none"),
+                ],
+                [t("detail.account.upstream"), data.status.upstreamBaseUrl],
               ].map(([label, value]) => (
-                <div key={label} className="flex flex-wrap items-center justify-between gap-2 border-b border-line/30 pb-2">
+                <div
+                  key={label}
+                  className="flex flex-wrap items-center justify-between gap-2 border-b border-line/30 pb-2"
+                >
                   <dt className="text-xs text-muted">{label}</dt>
                   <dd className="break-all text-right text-xs text-fg">{value}</dd>
                 </div>
@@ -478,24 +586,33 @@ export function MinerDetailPage() {
           </SectionCard>
 
           {sponsors.length > 0 ? (
-            <SectionCard title="Sponsor positions" subtitle="来自 miner.sponsorPositions" className="xl:col-span-2" bodyClassName="p-0">
+            <SectionCard
+              title={t("detail.sponsors.title")}
+              subtitle={t("detail.sponsors.subtitle")}
+              className="xl:col-span-2"
+              bodyClassName="p-0"
+            >
               <div className="overflow-x-auto">
                 <table className="table-base min-w-[720px]">
                   <thead>
                     <tr>
-                      <th className="th">Sponsor</th>
-                      <th className="th">金额</th>
-                      <th className="th">剩余本金</th>
-                      <th className="th">状态</th>
-                      <th className="th">奖励策略</th>
-                      <th className="th">起始区块</th>
+                      <th className="th">{t("detail.sponsors.sponsor")}</th>
+                      <th className="th">{t("detail.sponsors.amount")}</th>
+                      <th className="th">{t("detail.sponsors.remaining")}</th>
+                      <th className="th">{t("detail.sponsors.status")}</th>
+                      <th className="th">{t("detail.sponsors.policy")}</th>
+                      <th className="th">{t("detail.sponsors.startBlock")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {sponsors.map((sponsor, index) => (
                       <tr key={String(sponsor.id ?? index)} className="hover:bg-ink-800/40">
-                        <td className="td mono text-xs text-muted">{shortAddress(text(sponsor.sponsor))}</td>
-                        <td className="td mono text-xs text-fg">{formatFlop(text(sponsor.amount))} FLOP</td>
+                        <td className="td mono text-xs text-muted">
+                          {shortAddress(text(sponsor.sponsor))}
+                        </td>
+                        <td className="td mono text-xs text-fg">
+                          {formatFlop(text(sponsor.amount))} FLOP
+                        </td>
                         <td className="td mono text-xs text-muted">
                           {formatFlop(text(sponsor.remainingPrincipal))} FLOP
                         </td>
@@ -514,8 +631,8 @@ export function MinerDetailPage() {
 
       {tab === "events" ? (
         <SectionCard
-          title="校准与质押事件"
-          subtitle="本地去重存储；校准容量可用于历史回溯"
+          title={t("detail.events.title")}
+          subtitle={t("detail.events.subtitle")}
           bodyClassName="p-0"
         >
           <EventsTable events={data.events} />
@@ -523,27 +640,38 @@ export function MinerDetailPage() {
       ) : null}
 
       {tab === "work" ? (
-        <SectionCard title="最近 Work sessions" subtitle="来自 miner.work.recentSessions，最多 20 条" bodyClassName="p-0">
+        <SectionCard
+          title={t("detail.workSessions.title")}
+          subtitle={t("detail.workSessions.subtitle")}
+          bodyClassName="p-0"
+        >
           {data.work.recentSessions.length === 0 ? (
-            <EmptyState title="暂无 Work session" description="矿机尚未产生或上报 work session。" />
+            <EmptyState
+              title={t("detail.workSessions.emptyTitle")}
+              description={t("detail.workSessions.emptyDesc")}
+            />
           ) : (
             <div className="overflow-x-auto">
               <table className="table-base min-w-[760px]">
                 <thead>
                   <tr>
-                    <th className="th">Channel</th>
-                    <th className="th">Agent</th>
-                    <th className="th">状态</th>
-                    <th className="th">支付</th>
-                    <th className="th">Escrow</th>
-                    <th className="th">模型 Hash</th>
+                    <th className="th">{t("detail.workSessions.channel")}</th>
+                    <th className="th">{t("detail.workSessions.agent")}</th>
+                    <th className="th">{t("detail.workSessions.status")}</th>
+                    <th className="th">{t("detail.workSessions.payment")}</th>
+                    <th className="th">{t("detail.workSessions.escrow")}</th>
+                    <th className="th">{t("detail.workSessions.modelHash")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.work.recentSessions.map((session, index) => (
                     <tr key={session.channelId ?? index} className="hover:bg-ink-800/40">
-                      <td className="td mono text-xs text-fg">{shortAddress(session.channelId, 8, 6)}</td>
-                      <td className="td mono text-xs text-muted">{shortAddress(session.agent, 8, 6)}</td>
+                      <td className="td mono text-xs text-fg">
+                        {shortAddress(session.channelId, 8, 6)}
+                      </td>
+                      <td className="td mono text-xs text-muted">
+                        {shortAddress(session.agent, 8, 6)}
+                      </td>
                       <td className="td text-xs">{session.status ?? "—"}</td>
                       <td className="td text-xs">{session.paymentStatus ?? "—"}</td>
                       <td className="td mono text-xs text-muted">
@@ -563,12 +691,12 @@ export function MinerDetailPage() {
 
       {tab === "raw" ? (
         <SectionCard
-          title="原始 JSON"
-          subtitle="最近一次成功采集的矿机详情；用于排查字段变化"
+          title={t("detail.raw.title")}
+          subtitle={t("detail.raw.subtitle")}
           bodyClassName="p-0"
         >
           <pre className="max-h-[680px] overflow-auto bg-ink-950/60 p-5 text-[11px] leading-5 text-muted">
-            {data.raw ? JSON.stringify(data.raw, null, 2) : "暂无原始数据"}
+            {data.raw ? JSON.stringify(data.raw, null, 2) : t("detail.raw.empty")}
           </pre>
         </SectionCard>
       ) : null}
@@ -576,12 +704,14 @@ export function MinerDetailPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line/60 bg-ink-900/40 px-4 py-3 text-[11px] text-muted">
         <div className="flex items-center gap-2">
           <Cpu className="h-3.5 w-3.5 text-accent" />
-          上游只读 · 每 {data.status.pollIntervalSeconds}s 轮询 · 最后成功{" "}
-          {formatRelative(data.status.lastMinerSuccessAt)}
+          {t("detail.footer.upstream", {
+            interval: data.status.pollIntervalSeconds,
+            time: formatRelativeI18n(data.status.lastMinerSuccessAt, lang),
+          })}
         </div>
         <div className="flex items-center gap-2">
           <AlertTriangle className="h-3.5 w-3.5" />
-          上游不可见时保留最后好值，不自动删除矿机
+          {t("detail.footer.keep")}
         </div>
       </div>
     </div>

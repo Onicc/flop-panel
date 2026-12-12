@@ -87,6 +87,7 @@ export interface Alert {
   code: string;
   message: string;
   addresses?: string[];
+  params?: Record<string, string | number>;
 }
 
 export interface SeriesPoint {

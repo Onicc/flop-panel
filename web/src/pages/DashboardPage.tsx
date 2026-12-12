@@ -8,18 +8,14 @@ import {
   HardDrive,
   Layers,
   Percent,
-  RefreshCw,
-  Server,
   Wallet,
 } from "lucide-react";
 import type { RangeKey } from "@shared/types";
 import {
   formatCompact,
-  formatDuration,
   formatFlopCompact,
   formatNumber,
   formatPercent,
-  formatRelative,
 } from "@shared/format";
 import { getOverview } from "../api/client";
 import {
@@ -39,12 +35,19 @@ import {
   SectionCard,
   Skeleton,
 } from "../components/ui";
+import {
+  apiErrorMessage,
+  formatDurationI18n,
+  formatRelativeI18n,
+  localizeSeries,
+  useI18n,
+} from "../i18n";
 
 function DashboardSkeleton() {
   return (
     <div className="space-y-6">
       <Skeleton className="h-9 w-64" />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-6">
         {Array.from({ length: 6 }).map((_, index) => (
           <Skeleton key={index} className="h-[132px]" />
         ))}
@@ -56,6 +59,7 @@ function DashboardSkeleton() {
 }
 
 export function DashboardPage() {
+  const { t, lang } = useI18n();
   const [range, setRange] = useState<RangeKey>("24h");
   const [capMode, setCapMode] = useState<"total" | "miner">("total");
   const query = useQuery({
@@ -67,24 +71,40 @@ export function DashboardPage() {
 
   const options = useMemo(() => {
     if (!data) return null;
+    const capSeries = localizeSeries(
+      capMode === "total" ? data.charts.cap : data.charts.capByMiner,
+      t,
+    );
     return {
-      cap: buildStackedCapOption(
-        capMode === "total" ? data.charts.cap : data.charts.capByMiner,
+      cap: buildStackedCapOption(capSeries, range, lang),
+      calibration: buildCalibrationOption(localizeSeries(data.charts.calibration, t), range, lang),
+      online: buildOnlineOption(
+        localizeSeries(data.charts.online, t),
         range,
+        data.summary.total,
+        lang,
       ),
-      calibration: buildCalibrationOption(data.charts.calibration, range),
-      online: buildOnlineOption(data.charts.online, range, data.summary.total),
-      stake: buildMetricOption(data.charts.stake, range, "stake"),
-      balance: buildMetricOption(data.charts.balance, range, "balance"),
-      networkShare: buildMetricOption(data.charts.networkShare, range, "network_share"),
+      stake: buildMetricOption(localizeSeries(data.charts.stake, t), range, "stake", lang),
+      balance: buildMetricOption(
+        localizeSeries(data.charts.balance, t),
+        range,
+        "balance",
+        lang,
+      ),
+      networkShare: buildMetricOption(
+        localizeSeries(data.charts.networkShare, t),
+        range,
+        "network_share",
+        lang,
+      ),
     };
-  }, [data, range, capMode]);
+  }, [data, range, capMode, lang, t]);
 
   if (query.isLoading && !data) return <DashboardSkeleton />;
   if (query.isError && !data) {
     return (
       <ErrorState
-        message={query.error instanceof Error ? query.error.message : "无法加载总览"}
+        message={apiErrorMessage(query.error, t, lang)}
         onRetry={() => void query.refetch()}
       />
     );
@@ -93,24 +113,20 @@ export function DashboardPage() {
 
   const s = data.summary;
   const network = data.network;
-  const networkText =
-    network.calibratedGn !== null
-      ? `全网 ${formatCompact(network.calibratedGn, 2)} Gₙ/s`
-      : "全网数据暂不可用";
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="总览"
-        description="多台 FLOP Testnet 矿机的状态、校准算力、质押、余额与本地历史。所有数据来自面板缓存，上游异常时仍可查看最后好值。"
+        title={t("dashboard.title")}
+        description={t("dashboard.description")}
         actions={
           <>
             <span className="hidden text-xs text-muted sm:inline">
-              更新于 {formatRelative(data.generatedAt)}
+              {t("common.updated")} {formatRelativeI18n(data.generatedAt, lang)}
             </span>
             <RangeTabs value={range} onChange={setRange} />
-            <Link to="/settings" className="btn btn-primary px-3 py-1.5 text-xs">
-              管理矿机
+            <Link to="/miners" className="btn btn-primary px-3 py-1.5 text-xs">
+              {t("dashboard.manageMiners")}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </>
@@ -119,64 +135,72 @@ export function DashboardPage() {
 
       {query.isError ? (
         <div className="rounded-xl border border-warn/30 bg-warn/10 px-4 py-2.5 text-xs text-warn">
-          本次自动刷新失败，当前展示的是上一次成功加载的数据。
+          {t("dashboard.autoRefreshFailed")}
         </div>
       ) : null}
 
       <AlertStrip alerts={data.alerts} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-6">
         <KpiCard
-          label="矿机状态"
+          label={t("kpi.minerStatus")}
           value={
             <span>
               {s.online}
               <span className="text-muted">/{s.total}</span>
             </span>
           }
-          sub={`离线 ${s.offline} · 未知 ${s.unknown}`}
+          sub={t("kpi.minerStatusSub", { offline: s.offline, unknown: s.unknown })}
           icon={<Activity className="h-4 w-4" />}
           tone={s.offline > 0 ? "warn" : "ok"}
         />
         <KpiCard
-          label="总校准算力"
+          label={t("kpi.totalCapacity")}
           value={
             <span>
               {formatCompact(s.totalCapGn, 2)}
               <span className="ml-1 text-xs font-normal text-muted">Gₙ/s</span>
             </span>
           }
-          sub={`在线算力 ${formatCompact(s.onlineCapGn, 2)} Gₙ/s`}
+          sub={t("kpi.onlineCapacity", { value: formatCompact(s.onlineCapGn, 2) })}
           icon={<Gauge className="h-4 w-4" />}
           tone="accent"
         />
         <KpiCard
-          label="H100 等效"
+          label={t("kpi.h100e")}
           value={s.totalH100e.toFixed(2)}
-          sub={`网络占比 ${formatPercent(s.networkShare, 2)} · ${networkText}`}
+          sub={t("kpi.h100eSub", {
+            share: formatPercent(s.networkShare, 2),
+            network: network.calibratedGn
+              ? formatCompact(network.calibratedGn, 2)
+              : t("common.notAvailable"),
+          })}
           icon={<Layers className="h-4 w-4" />}
         />
         <KpiCard
-          label="总质押"
+          label={t("kpi.totalStake")}
           value={
             <span>
               {formatFlopCompact(s.totalStakeFlop)}
               <span className="ml-1 text-xs font-normal text-muted">FLOP</span>
             </span>
           }
-          sub={`账户余额 ${formatFlopCompact(s.totalBalanceFlop)} FLOP`}
+          sub={t("kpi.accountBalance", { value: formatFlopCompact(s.totalBalanceFlop) })}
           icon={<Wallet className="h-4 w-4" />}
         />
         <KpiCard
-          label="GPU 数量"
+          label={t("kpi.gpus")}
           value={formatNumber(s.totalGpus)}
-          sub={`${s.total} 台矿机 · ${s.online} 台在线`}
+          sub={t("kpi.gpusSub", { total: s.total, online: s.online })}
           icon={<HardDrive className="h-4 w-4" />}
         />
         <KpiCard
-          label="24h 在线率"
+          label={t("kpi.uptime")}
           value={formatPercent(s.uptime24h, 1)}
-          sub={`数据年龄 ${formatDuration(s.dataAgeSeconds)} · 采集 ${data.status.pollIntervalSeconds}s`}
+          sub={t("kpi.uptimeSub", {
+            age: formatDurationI18n(s.dataAgeSeconds, lang),
+            interval: data.status.pollIntervalSeconds,
+          })}
           icon={<Percent className="h-4 w-4" />}
           tone={s.uptime24h !== null && s.uptime24h < 0.9 ? "warn" : "ok"}
         />
@@ -185,18 +209,18 @@ export function DashboardPage() {
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
           className="xl:col-span-2"
-          title={capMode === "total" ? "总算力 · 汇总" : "总算力 · 按矿机堆叠"}
+          title={capMode === "total" ? t("dashboard.capTotalTitle") : t("dashboard.capMinerTitle")}
           subtitle={
             capMode === "total"
-              ? "所有启用矿机的校准算力合计 · Gₙ/s；历史从面板首次采集开始"
-              : "按矿机拆分；缺失分桶对最后好值做 6 小时前向填充"
+              ? t("dashboard.capSubtitleTotal")
+              : t("dashboard.capSubtitleMiner")
           }
           actions={
             <div className="inline-flex rounded-lg border border-line bg-ink-950/60 p-0.5">
               {(
                 [
-                  ["total", "汇总"],
-                  ["miner", "按矿机"],
+                  ["total", t("dashboard.modeTotal")],
+                  ["miner", t("dashboard.modeMiner")],
                 ] as Array<["total" | "miner", string]>
               ).map(([value, label]) => (
                 <button
@@ -216,73 +240,61 @@ export function DashboardPage() {
           }
           option={options.cap}
           height={320}
-          emptyTitle="暂无采集历史"
-          emptyDescription="采集器成功完成两次以上轮询后，这里会出现按矿机堆叠的算力曲线。校准事件回溯见下方。"
+          emptyTitle={t("empty.noHistory")}
+          emptyDescription={t("empty.noHistoryDesc")}
         />
         <ChartCard
-          title="在线矿机数"
-          subtitle="每个时间桶取最后一条快照；在线 = worker 最近 15 分钟上报"
+          title={t("dashboard.onlineTitle")}
+          subtitle={t("dashboard.onlineSubtitle")}
           option={options.online}
           height={260}
-          emptyTitle="暂无在线历史"
+          emptyTitle={t("empty.noOnlineHistory")}
         />
         <ChartCard
-          title="校准容量回溯"
-          subtitle="来自 calibrationReport.events 的真实事件重建，虚线；不是实时采集"
+          title={t("dashboard.calibrationTitle")}
+          subtitle={t("dashboard.calibrationSubtitle")}
           option={options.calibration}
           height={260}
-          emptyTitle="暂无校准事件"
-          emptyDescription="矿机详情接口返回校准事件后，这里会显示可追溯的容量变化。"
+          emptyTitle={t("empty.noCalibration")}
+          emptyDescription={t("empty.noCalibrationDesc")}
         />
         <ChartCard
-          title="总质押"
-          subtitle="Self + Sponsored + Delegated，FLOP"
+          title={t("dashboard.stakeTitle")}
+          subtitle={t("dashboard.stakeSubtitle")}
           option={options.stake}
           height={260}
-          emptyTitle="暂无质押历史"
+          emptyTitle={t("empty.noStakeHistory")}
         />
         <ChartCard
-          title="总余额"
-          subtitle="账户余额合计，FLOP；余额每 15 分钟采样一次"
+          title={t("dashboard.balanceTitle")}
+          subtitle={t("dashboard.balanceSubtitle")}
           option={options.balance}
           height={260}
-          emptyTitle="暂无余额历史"
+          emptyTitle={t("empty.noBalanceHistory")}
         />
         <ChartCard
           className="xl:col-span-2"
-          title="网络占比"
-          subtitle="本面板在线校准算力 / 全网校准算力；网络数据每 5 分钟采样"
+          title={t("dashboard.networkShareTitle")}
+          subtitle={t("dashboard.networkShareSubtitle")}
           option={options.networkShare}
           height={260}
-          emptyTitle="暂无网络占比历史"
-          emptyDescription="需要至少一次成功的网络统计采集。"
+          emptyTitle={t("empty.noNetworkHistory")}
+          emptyDescription={t("empty.noNetworkHistoryDesc")}
         />
       </div>
 
       <SectionCard
-        title="矿机列表"
-        subtitle="点击任意矿机查看详情、校准事件、Work sessions 与原始 JSON"
+        title={t("dashboard.minersTitle")}
+        subtitle={t("dashboard.minersSubtitle")}
         actions={
-          <Link to="/settings" className="btn px-3 py-1.5 text-xs">
-            管理矿机
+          <Link to="/miners" className="btn px-3 py-1.5 text-xs">
+            {t("dashboard.manageMiners")}
           </Link>
         }
         bodyClassName="p-0"
       >
         <MinerTable miners={data.miners} />
       </SectionCard>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line/60 bg-ink-900/40 px-4 py-3 text-[11px] text-muted">
-        <div className="flex items-center gap-2">
-          <Server className="h-3.5 w-3.5 text-accent" />
-          上游 {data.status.upstreamBaseUrl} · 每 {data.status.pollIntervalSeconds}s 轮询 · 每小时{" "}
-          {data.status.requestsLastHour} 次请求
-        </div>
-        <div className="flex items-center gap-2">
-          <RefreshCw className="h-3.5 w-3.5" />
-          浏览器只读本地缓存，不直接请求官方 API
-        </div>
-      </div>
     </div>
   );
 }

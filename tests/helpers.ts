@@ -43,7 +43,7 @@ export function testConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     upstreamUserAgent: "FlopMinerPanel-Test/1.0",
     maxMiners: 100,
     seedMiners: [],
-    appVersion: "1.0.0",
+    appVersion: "1.0.1",
     ...overrides,
   };
 }

@@ -1,20 +1,23 @@
 import { useEffect } from "react";
-import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { Layout } from "./components/Layout";
 import { useSession } from "./hooks/useSession";
+import { useI18n } from "./i18n";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MinerDetailPage } from "./pages/MinerDetailPage";
-import { SettingsPage } from "./pages/SettingsPage";
+import { MinersPage } from "./pages/MinersPage";
+import { SystemPage } from "./pages/SystemPage";
 
 function FullPageLoader() {
+  const { t } = useI18n();
   return (
     <div className="grid min-h-screen place-items-center">
       <div className="flex items-center gap-3 text-sm text-muted">
         <Loader2 className="h-5 w-5 animate-spin text-accent" />
-        正在连接面板…
+        {t("common.loading")}
       </div>
     </div>
   );
@@ -45,14 +48,15 @@ function SessionEvents() {
 }
 
 function NotFoundPage() {
+  const { t } = useI18n();
   return (
     <div className="grid min-h-screen place-items-center px-6 text-center">
       <div>
         <div className="text-5xl font-black text-accent">404</div>
-        <div className="mt-3 text-sm text-muted">页面不存在</div>
-        <a className="btn btn-primary mt-5" href="/">
-          返回总览
-        </a>
+        <div className="mt-3 text-sm text-muted">{t("error.not_found")}</div>
+        <Link className="btn btn-primary mt-5" to="/">
+          {t("nav.overview")}
+        </Link>
       </div>
     </div>
   );
@@ -67,8 +71,10 @@ export function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<Layout />}>
             <Route index element={<DashboardPage />} />
+            <Route path="miners" element={<MinersPage />} />
             <Route path="miners/:address" element={<MinerDetailPage />} />
-            <Route path="settings" element={<SettingsPage />} />
+            <Route path="system" element={<SystemPage />} />
+            <Route path="settings" element={<Navigate to="/miners" replace />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />

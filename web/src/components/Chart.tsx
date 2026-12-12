@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
 import type { EChartsOption } from "echarts";
+import { useI18n } from "../i18n";
 
 export function Chart({
   option,
@@ -11,6 +12,7 @@ export function Chart({
   height?: number;
   ariaLabel?: string;
 }) {
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
 
@@ -36,7 +38,7 @@ export function Chart({
     <div
       ref={containerRef}
       role="img"
-      aria-label={ariaLabel ?? "历史图表"}
+      aria-label={ariaLabel ?? t("ui.historyChart")}
       style={{ height }}
       className="w-full"
     />

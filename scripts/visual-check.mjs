@@ -28,7 +28,7 @@ async function login(page) {
   await page.fill("#password", password);
   await page.click('button[type="submit"]');
   await page.waitForURL(`${baseUrl}/`, { timeout: 15_000 });
-  await page.waitForSelector("text=总校准算力", { timeout: 15_000 });
+  await page.waitForSelector("text=Total calibrated capacity", { timeout: 15_000 });
 }
 
 async function capture(page, name) {
@@ -44,7 +44,7 @@ async function capture(page, name) {
 }
 
 try {
-  const context = await browser.newContext();
+  const context = await browser.newContext({ locale: "en-US" });
   const desktop = await context.newPage();
   await desktop.setViewportSize({ width: 1440, height: 1000 });
   desktop.on("console", (message) => {
@@ -56,12 +56,12 @@ try {
 
   const minerRow = desktop.locator('tr[role="link"]').first();
   await minerRow.click();
-  await desktop.waitForSelector("text=校准与租约", { timeout: 15_000 });
+  await desktop.waitForSelector("text=Calibration & lease", { timeout: 15_000 });
   const minerHref = new URL(desktop.url()).pathname;
   const desktopDetail = await capture(desktop, "miner-detail-desktop");
 
-  await desktop.goto(`${baseUrl}/settings`, { waitUntil: "networkidle" });
-  await desktop.waitForSelector("text=添加矿机", { timeout: 15_000 });
+  await desktop.goto(`${baseUrl}/miners`, { waitUntil: "networkidle" });
+  await desktop.waitForSelector("text=Add miner", { timeout: 15_000 });
   const desktopSettings = await capture(desktop, "settings-desktop");
 
   const mobile = await context.newPage();
@@ -71,7 +71,7 @@ try {
   });
   mobile.on("pageerror", (error) => errors.push(String(error)));
   await mobile.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
-  await mobile.waitForSelector("text=总校准算力", { timeout: 15_000 });
+  await mobile.waitForSelector("text=Total calibrated capacity", { timeout: 15_000 });
   const mobileDashboard = await capture(mobile, "dashboard-mobile");
 
   const summary = {

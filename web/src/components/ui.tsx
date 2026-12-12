@@ -11,27 +11,29 @@ import {
   CircleHelp,
 } from "lucide-react";
 import type { Alert, Availability, RangeKey } from "@shared/types";
-import { RANGE_LABELS } from "@shared/ranges";
+import { alertText, useI18n } from "../i18n";
 
 export function cn(...values: Array<string | false | null | undefined>): string {
   return values.filter(Boolean).join(" ");
 }
 
 export function Spinner({ label }: { label?: string }) {
+  const { t } = useI18n();
   return (
     <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
       <Loader2 className="h-4 w-4 animate-spin" />
-      {label ?? "加载中…"}
+      {label ?? t("common.loading")}
     </div>
   );
 }
 
 export function StatusBadge({ availability }: { availability: Availability }) {
+  const { t } = useI18n();
   if (availability === "online") {
     return (
       <span className="badge border-ok/30 bg-ok/10 text-ok">
         <Wifi className="h-3.5 w-3.5" />
-        在线
+        {t("status.online")}
       </span>
     );
   }
@@ -39,14 +41,14 @@ export function StatusBadge({ availability }: { availability: Availability }) {
     return (
       <span className="badge border-bad/30 bg-bad/10 text-bad">
         <WifiOff className="h-3.5 w-3.5" />
-        离线/不可用
+        {t("status.offline")}
       </span>
     );
   }
   return (
     <span className="badge border-line bg-ink-800 text-muted">
       <CircleHelp className="h-3.5 w-3.5" />
-      上游未知
+      {t("status.unknown")}
     </span>
   );
 }
@@ -86,8 +88,10 @@ export function KpiCard({
   );
 }
 
-export function CopyButton({ text, label = "复制" }: { text: string; label?: string }) {
+export function CopyButton({ text, label }: { text: string; label?: string }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
+  const textLabel = label ?? t("common.copy");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
@@ -105,9 +109,14 @@ export function CopyButton({ text, label = "复制" }: { text: string; label?: s
     window.setTimeout(() => setCopied(false), 1500);
   };
   return (
-    <button type="button" className="btn btn-ghost px-2 py-1 text-xs" onClick={copy} title={`${label}地址`}>
+    <button
+      type="button"
+      className="btn btn-ghost px-2 py-1 text-xs"
+      onClick={copy}
+      title={t("ui.copyAddress", { label: textLabel })}
+    >
       {copied ? <Check className="h-3.5 w-3.5 text-ok" /> : <Copy className="h-3.5 w-3.5" />}
-      {copied ? "已复制" : label}
+      {copied ? t("common.copied") : textLabel}
     </button>
   );
 }
@@ -136,17 +145,18 @@ export function EmptyState({
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="card border-bad/30 bg-bad/5 p-5">
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-bad" />
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-medium text-fg">数据加载失败</div>
+          <div className="text-sm font-medium text-fg">{t("ui.loadError")}</div>
           <div className="mt-1 break-words text-xs leading-5 text-muted">{message}</div>
           {onRetry ? (
             <button type="button" className="btn mt-3" onClick={onRetry}>
               <RefreshCw className="h-3.5 w-3.5" />
-              重试
+              {t("ui.retry")}
             </button>
           ) : null}
         </div>
@@ -195,6 +205,14 @@ export function RangeTabs({
   onChange: (range: RangeKey) => void;
   options?: RangeKey[];
 }) {
+  const { t } = useI18n();
+  const labels: Record<RangeKey, string> = {
+    "1h": t("range.1h"),
+    "24h": t("range.24h"),
+    "7d": t("range.7d"),
+    "30d": t("range.30d"),
+    all: t("range.all"),
+  };
   return (
     <div className="inline-flex rounded-lg border border-line bg-ink-950/60 p-1">
       {options.map((range) => (
@@ -207,7 +225,7 @@ export function RangeTabs({
             value === range ? "bg-accent/15 text-accent" : "text-muted hover:text-fg",
           )}
         >
-          {RANGE_LABELS[range]}
+          {labels[range]}
         </button>
       ))}
     </div>
@@ -215,6 +233,7 @@ export function RangeTabs({
 }
 
 export function AlertStrip({ alerts }: { alerts: Alert[] }) {
+  const { t, lang } = useI18n();
   const [expanded, setExpanded] = useState(false);
   if (alerts.length === 0) return null;
   const visible = expanded ? alerts : alerts.slice(0, 3);
@@ -234,7 +253,7 @@ export function AlertStrip({ alerts }: { alerts: Alert[] }) {
           >
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <div className="min-w-0 flex-1">
-              <span className="font-medium">{alert.message}</span>
+              <span className="font-medium">{alertText(alert, t, lang)}</span>
             </div>
           </div>
         );
@@ -245,7 +264,7 @@ export function AlertStrip({ alerts }: { alerts: Alert[] }) {
           className="text-xs text-muted underline-offset-4 hover:text-fg hover:underline"
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? "收起" : `展开全部 ${alerts.length} 条`}
+          {expanded ? t("ui.collapse") : t("ui.expandAll", { count: alerts.length })}
         </button>
       ) : null}
     </div>
