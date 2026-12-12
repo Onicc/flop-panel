@@ -4,6 +4,7 @@
 
 [![CI](https://github.com/Onicc/flop-panel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Onicc/flop-panel/actions/workflows/ci.yml)
 [![Release](https://github.com/Onicc/flop-panel/actions/workflows/release.yml/badge.svg)](https://github.com/Onicc/flop-panel/actions/workflows/release.yml)
+[![Docker Image](https://img.shields.io/docker/v/onicc/flop-panel?sort=semver)](https://hub.docker.com/r/onicc/flop-panel)
 
 多台 FLOP Testnet 矿机的自助监控面板：状态、校准算力、H100e、质押、余额、GPU、版本、校准租约，以及本地累积的汇总历史图表。单密码保护，前后端打包成一个 Docker 镜像，只暴露一个端口。
 
@@ -84,7 +85,7 @@ cp .env.example .env
 编辑 `.env`：
 
 ```dotenv
-PANEL_IMAGE=your-dockerhub-user/flop-panel:latest
+PANEL_IMAGE=onicc/flop-panel:latest
 PANEL_BIND=127.0.0.1
 PANEL_PORT=18099
 PANEL_PASSWORD_HASH=...          # 或 PANEL_PASSWORD
@@ -170,6 +171,8 @@ Nginx 示例见 `deploy/nginx.conf.example`。在反代后设置 `TRUST_PROXY=tr
 <DOCKERHUB_USERNAME>/flop-panel
 ```
 
+当前已发布的镜像：[`onicc/flop-panel`](https://hub.docker.com/r/onicc/flop-panel)。如果你使用自己的 Docker Hub namespace，请替换 `PANEL_IMAGE`。
+
 ### 发布版本
 
 ```bash
@@ -189,12 +192,12 @@ git push origin v1.0.0
 ### 部署新版本
 
 ```bash
-# .env: PANEL_IMAGE=<dockerhub-user>/flop-panel:1.0.0
+# .env: PANEL_IMAGE=onicc/flop-panel:1.0.0
 docker compose pull
 docker compose up -d --no-build
 ```
 
-> 首次使用前，请确认 Docker Hub 已存在 `flop-panel` 仓库，且 token 有写入权限。
+> 官方示例使用已发布的 `onicc/flop-panel`；使用自己的 namespace 时，请先在 Docker Hub 创建 `flop-panel` 仓库，并确认 token 有写入权限。
 
 ## 环境变量
 

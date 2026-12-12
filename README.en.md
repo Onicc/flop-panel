@@ -4,6 +4,7 @@
 
 [![CI](https://github.com/Onicc/flop-panel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Onicc/flop-panel/actions/workflows/ci.yml)
 [![Release](https://github.com/Onicc/flop-panel/actions/workflows/release.yml/badge.svg)](https://github.com/Onicc/flop-panel/actions/workflows/release.yml)
+[![Docker Image](https://img.shields.io/docker/v/onicc/flop-panel?sort=semver)](https://hub.docker.com/r/onicc/flop-panel)
 
 A self-hosted monitoring panel for multiple FLOP Testnet miners: availability, calibrated capacity, H100e, stake, balance, GPUs, worker version, calibration lease, and locally accumulated aggregate history charts. Single-password protection, frontend and backend packaged into one Docker image exposing one port.
 
@@ -84,7 +85,7 @@ cp .env.example .env
 Edit `.env`:
 
 ```dotenv
-PANEL_IMAGE=your-dockerhub-user/flop-panel:latest
+PANEL_IMAGE=onicc/flop-panel:latest
 PANEL_BIND=127.0.0.1
 PANEL_PORT=18099
 PANEL_PASSWORD_HASH=...          # or PANEL_PASSWORD
@@ -170,6 +171,8 @@ The image is pushed as:
 <DOCKERHUB_USERNAME>/flop-panel
 ```
 
+The current published image is [`onicc/flop-panel`](https://hub.docker.com/r/onicc/flop-panel). Replace `PANEL_IMAGE` if you use your own Docker Hub namespace.
+
 ### Publish a release
 
 ```bash
@@ -189,12 +192,12 @@ You can also run Release manually from the Actions page. The default target is `
 ### Deploy a release
 
 ```bash
-# .env: PANEL_IMAGE=<dockerhub-user>/flop-panel:1.0.0
+# .env: PANEL_IMAGE=onicc/flop-panel:1.0.0
 docker compose pull
 docker compose up -d --no-build
 ```
 
-> The `flop-panel` repository must exist on Docker Hub and the token must have write access.
+> The sample uses the published `onicc/flop-panel`. With your own namespace, create the `flop-panel` repository on Docker Hub first and ensure the token has write access.
 
 ## Environment variables
 
