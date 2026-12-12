@@ -1,5 +1,7 @@
-# Nginx 示例：假设证书在 /etc/letsencrypt/live/panel.example.com/
-# 应用只监听 127.0.0.1:18099；设置 TRUST_PROXY=true、COOKIE_SECURE=true。
+# Nginx example. Certificates are expected at:
+# /etc/letsencrypt/live/panel.example.com/
+# The app listens on 127.0.0.1:18099 only.
+# Set TRUST_PROXY=true and COOKIE_SECURE=true in .env.
 
 server {
     listen 80;

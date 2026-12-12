@@ -1,5 +1,5 @@
-# Caddy 示例：自动 HTTPS，仅反代一个端口
-# 将 panel.example.com 换成你的域名，并把 DNS 指向服务器。
+# Caddy example: automatic HTTPS, one reverse-proxied port.
+# Replace panel.example.com and point DNS at the server.
 
 panel.example.com {
     encode zstd gzip
