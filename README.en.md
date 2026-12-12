@@ -350,10 +350,11 @@ PANEL_URL=http://127.0.0.1:8080 PANEL_PASSWORD=... node scripts/visual-check.mjs
 ## Backup and upgrade
 
 ```bash
-# Back up the named volume (stop the container first for a consistent SQLite copy)
+# Back up the deploy/compose.yml volume (stop the container first for a consistent SQLite copy)
+# If you use the root compose.yml, the volume is flop-panel_panel-data
 docker compose stop panel
 docker run --rm \
-  -v flop-panel_panel-data:/data:ro \
+  -v flop-panel_flop-panel-data:/data:ro \
   -v "$PWD/backups:/backup" \
   alpine tar czf /backup/panel-$(date +%F).tgz -C /data .
 docker compose start panel

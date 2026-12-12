@@ -350,10 +350,11 @@ PANEL_URL=http://127.0.0.1:8080 PANEL_PASSWORD=... node scripts/visual-check.mjs
 ## 备份与升级
 
 ```bash
-# 备份命名卷（先停容器，保证 SQLite 一致）
+# 备份 deploy/compose.yml 的命名卷（先停容器，保证 SQLite 一致）
+# 若使用根目录 compose.yml，卷名为 flop-panel_panel-data
 docker compose stop panel
 docker run --rm \
-  -v flop-panel_panel-data:/data:ro \
+  -v flop-panel_flop-panel-data:/data:ro \
   -v "$PWD/backups:/backup" \
   alpine tar czf /backup/panel-$(date +%F).tgz -C /data .
 docker compose start panel
